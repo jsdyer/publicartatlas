@@ -1,0 +1,44 @@
+{
+  "label": "City",
+  "search": "Artwork, artist, street or neighbourhood",
+  "default_group": "Vancouver",
+  "default_query": "Captain George Vancouver",
+  "source_note": "Vancouver’s public art registry and Montréal’s municipal collection record public artworks. The date below is when these files were retrieved.",
+  "credit": "City of Vancouver Open Government Licence and Montréal CC BY 4.0. Artist and municipal credits are retained with the work.",
+  "related": [
+    [
+      "Museum collections through time",
+      "https://coolcode.ca/arttimeline/"
+    ],
+    [
+      "Historic places",
+      "https://coolcode.ca/forgottenplaces/"
+    ]
+  ],
+  "examples": [
+    [
+      "vancouver-city-hall-sculpture",
+      "Captain George Vancouver sculpture at Vancouver City Hall",
+      "Vancouver",
+      "Captain George Vancouver"
+    ],
+    [
+      "vancouver-mount-pleasant-art",
+      "Public art in Mount Pleasant, Vancouver",
+      "Vancouver",
+      "Mount Pleasant"
+    ],
+    [
+      "montreal-patrick-coutu-source",
+      "Source by Patrick Coutu in Montréal",
+      "Montréal",
+      "Coutu Source"
+    ],
+    [
+      "montreal-plateau-public-art",
+      "Public art in Montréal’s Plateau-Mont-Royal",
+      "Montréal",
+      "Plateau"
+    ]
+  ]
+}

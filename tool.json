@@ -1,16 +1,22 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "publicartatlas",
+  "title": "Public Art Atlas",
+  "description": "Explore public artworks, artists and neighbourhoods in Vancouver and Montréal.",
+  "category": "places",
+  "tags": [
+    "art",
+    "sculpture",
+    "Vancouver",
+    "Montreal",
+    "walking"
+  ],
+  "icon": "map",
+  "url": "/publicartatlas/",
+  "source": "https://github.com/jsdyer/publicartatlas",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Vancouver’s public art registry and Montréal’s municipal collection record public artworks. The date below is when these files were retrieved."
   }
 }
