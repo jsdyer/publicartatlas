@@ -3,8 +3,8 @@
   "search": "Artwork, artist, street or material",
   "default_group": "Vancouver",
   "default_query": "Captain George Vancouver",
-  "source_note": "Four municipal catalogues cover Vancouver’s public art registry, Montréal’s municipal collection, Calgary’s public art locations and Toronto’s public art inventory.",
-  "credit": "Contains public sector information made available under the City of Vancouver Open Government Licence, Montréal CC BY 4.0, the City of Calgary Open Data Terms of Use and the Open Government Licence – Toronto. Artist credits are shown as published.",
+  "source_note": "Search municipal registries, inventories and mapped public-art tours from six Canadian cities. Each publisher defines which works and locations it includes.",
+  "credit": "Municipal data credits: City of Vancouver Open Government Licence, Ville de Montréal CC BY 4.0, City of Calgary Open Data Terms of Use, Open Government Licence – Toronto, Open Government Licence – City of Fredericton and City of Saskatoon Open Data. Artist credits are shown as published.",
   "related": [
     [
       "Museum collections through time",
@@ -53,6 +53,28 @@
       "Toronto",
       "",
       "Spadina-Fort York"
+    ],
+    [
+      "fredericton-beaverbrook-sculpture-garden",
+      "Sculpture Garden at the Beaverbrook Art Gallery in Fredericton",
+      "Fredericton",
+      "",
+      "Sculpture Garden, Beaverbrook Art Gallery, 703 Queen Street"
+    ],
+    [
+      "saskatoon-river-landing-public-art",
+      "Public art at River Landing in Saskatoon",
+      "Saskatoon",
+      "",
+      "River Landing"
     ]
-  ]
+  ],
+  "city_notes": {
+    "Calgary": "The City of Calgary groups its public art locations by downtown or quadrant.",
+    "Montréal": "Montréal records works in its municipal collection by borough. Materials and parks are shown where supplied.",
+    "Toronto": "Toronto includes its Public Art & Monuments Collection and Percent for Public Art inventory. Its geographic filter uses wards.",
+    "Vancouver": "Vancouver’s public art registry identifies neighbourhoods and installation status where supplied.",
+    "Fredericton": "The City of Fredericton’s Art In Public Places tour covers works at civic, university and gallery sites in and around Fredericton. The location filter uses the site named on the tour. Map links follow the city’s published pins.",
+    "Saskatoon": "The City of Saskatoon’s public art StoryMap groups stops into six tour areas. A work at multiple locations can have several stops. A stop without coordinates can still be found by its published site."
+  }
 }

@@ -52,6 +52,31 @@ def main():
                 page.wait_for_selector('.record')
                 assert page.input_value('#group') == 'Calgary' and page.input_value('#district') == 'Downtown'
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.get_by_role('link', name='Public art in Fredericton, New Brunswick', exact=True).click()
+                garden = page.get_by_role('link', name='Sculpture Garden, Beaverbrook Art Gallery, 703 Queen Street (6)')
+                garden.click()
+                page.wait_for_selector('.record')
+                assert page.locator('.record').count() == 6
+                assert page.locator('.record h3').all_text_contents().count('King and Queen (Cornuti)') == 1
+                share = page.locator('#share').get_attribute('href')
+                page.goto(share)
+                page.wait_for_selector('.record')
+                assert page.input_value('#group') == 'Fredericton' and page.input_value('#district').startswith('Sculpture Garden')
+                page.get_by_role('link', name='Public art at River Landing in Saskatoon', exact=True).click()
+                page.get_by_role('link', name='Explore all matching records').click()
+                page.wait_for_selector('.record')
+                assert page.input_value('#group') == 'Saskatoon' and page.input_value('#district') == 'River Landing'
+                page.fill('#query', 'Launch Time')
+                assert page.locator('.record').count() == 1
+                assert '52.122516' in page.get_by_text('View on map', exact=True).get_attribute('href')
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                static = browser.new_context(java_script_enabled=False)
+                offline = static.new_page()
+                offline.goto(f'http://127.0.0.1:{server.server_port}/example-tool/places/')
+                offline.get_by_role('link', name='Sculpture Garden at the Beaverbrook Art Gallery in Fredericton').click()
+                assert offline.get_by_role('heading', name='King and Queen (Cornuti)').is_visible()
+                assert offline.get_by_role('link', name='About the source dataset').get_attribute('href').startswith('https://fredericton.maps.arcgis.com/')
+                static.close()
                 assert not errors, errors
                 browser.close()
         finally:

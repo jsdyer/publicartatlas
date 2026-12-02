@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Import four municipal public-art catalogues."""
+"""Import municipal public-art catalogues and mapped collections."""
 import argparse
 import csv
 import io
@@ -10,6 +10,9 @@ import json
 from pathlib import Path
 import tempfile
 import urllib.request
+
+from fredericton import FREDERICTON, FREDERICTON_INFO, fredericton_records
+from saskatchewan import SASKATOON, SASKATOON_INFO, saskatoon_records
 
 ROOT = Path(__file__).resolve().parents[1]
 VANCOUVER = "https://opendata.vancouver.ca/api/explore/v2.1/catalog/datasets/public-art/exports/json?lang=en&timezone=UTC"
@@ -23,10 +26,12 @@ CALGARY_INFO = "https://data.calgary.ca/d/2kp2-hsy7"
 TORONTO = "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/bfdc6aa8-7ea6-4225-a3f7-e13d1d2b4018/resource/6bcc0225-14f0-4ff2-908c-48b0c457026e/download/public-art-4326.geojson"
 TORONTO_INFO = "https://open.toronto.ca/dataset/public-art/"
 CITIES = {
-    "Vancouver": ("vancouver.json", VANCOUVER_INFO, "Neighbourhood"),
-    "Montréal": ("montreal.json", MONTREAL_INFO, "Borough"),
-    "Calgary": ("calgary.json", CALGARY_INFO, "City area"),
-    "Toronto": ("toronto.json", TORONTO_INFO, "Ward"),
+    "Vancouver": ("vancouver.json", VANCOUVER_INFO, "Neighbourhood", "British Columbia"),
+    "Montréal": ("montreal.json", MONTREAL_INFO, "Borough", "Quebec"),
+    "Calgary": ("calgary.json", CALGARY_INFO, "City area", "Alberta"),
+    "Toronto": ("toronto.json", TORONTO_INFO, "Ward", "Ontario"),
+    "Fredericton": ("fredericton.json", FREDERICTON_INFO, "Tour location", "New Brunswick"),
+    "Saskatoon": ("saskatoon.json", SASKATOON_INFO, "Tour area", "Saskatchewan"),
 }
 
 
@@ -87,16 +92,19 @@ def read_source(url, path):
         return response.read().decode("utf-8-sig")
 
 
-def refresh(vancouver=None, artists=None, montreal=None, calgary=None, toronto=None, retrieved=None):
+def refresh(vancouver=None, artists=None, montreal=None, calgary=None, toronto=None, retrieved=None, fredericton=None, saskatoon=None):
     works = json.loads(read_source(VANCOUVER, vancouver))
     people = json.loads(read_source(ARTISTS, artists))
     montreal_works = json.loads(read_source(MONTREAL, montreal))
     calgary_works = calgary_records(csv.DictReader(io.StringIO(read_source(CALGARY, calgary))))
     toronto_works = toronto_records(json.loads(read_source(TORONTO, toronto))["features"])
-    if len(works) < 500 or len(people) < 200 or len(montreal_works) < 200 or len(calgary_works) < 100 or len(toronto_works) < 300:
+    fredericton_works = fredericton_records(json.loads(read_source(FREDERICTON, fredericton)))
+    saskatoon_works = saskatoon_records(json.loads(read_source(SASKATOON, saskatoon)))
+    if len(works) < 500 or len(people) < 200 or len(montreal_works) < 200 or len(calgary_works) < 100 or len(toronto_works) < 300 or len(saskatoon_works) < 60:
         raise ValueError("A city download is unexpectedly small; previous data was kept")
     names = {str(p["artistid"]): " ".join(filter(None, [p.get("firstname"), p.get("lastname")])) for p in people}
-    groups = {"Vancouver": [], "Montréal": [], "Calgary": calgary_works, "Toronto": toronto_works}
+    groups = {"Vancouver": [], "Montréal": [], "Calgary": calgary_works, "Toronto": toronto_works,
+              "Fredericton": fredericton_works, "Saskatoon": saskatoon_works}
     for work in works:
         artists_text = ", ".join(filter(None, (names.get(str(i), "") for i in (work.get("artists") or []))))
         details = [[label, str(value)] for label, value in [("Artist", artists_text), ("Neighbourhood", work.get("neighbourhood")), ("Address", work.get("siteaddress")), ("Material", work.get("primarymaterial")), ("Installed", work.get("yearofinstallation")), ("Status", work.get("status"))] if value]
@@ -113,9 +121,9 @@ def refresh(vancouver=None, artists=None, montreal=None, calgary=None, toronto=N
     entries = []
     for city, records in groups.items():
         records.sort(key=lambda r: r["t"])
-        filename, source, area_label = CITIES[city]
+        filename, source, area_label, province = CITIES[city]
         atomic_json(dest / filename, records)
-        entries.append({"code": city, "name": city, "file": filename, "count": len(records), "source": source, "areaLabel": area_label})
+        entries.append({"code": city, "name": city, "file": filename, "count": len(records), "source": source, "areaLabel": area_label, "province": province})
     atomic_json(dest / "index.json", {"groups": entries, "count": sum(map(len, groups.values())), "retrieved": (retrieved or datetime.now(timezone.utc).date()).isoformat(), "edition": "City catalogues; retrieved date shown", "source": VANCOUVER_INFO})
     print(", ".join(f"{city}: {len(records)}" for city, records in groups.items()))
 
@@ -134,6 +142,8 @@ if __name__ == "__main__":
     parser.add_argument("--montreal")
     parser.add_argument("--calgary")
     parser.add_argument("--toronto")
+    parser.add_argument("--fredericton")
+    parser.add_argument("--saskatoon")
     parser.add_argument("--retrieved", type=date.fromisoformat, help="Retrieval date of a saved set of source files")
     args = parser.parse_args()
-    refresh(args.vancouver, args.artists, args.montreal, args.calgary, args.toronto, args.retrieved)
+    refresh(**vars(args))

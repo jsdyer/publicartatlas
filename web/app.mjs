@@ -56,6 +56,7 @@ async function loadGroup(group, district = '') {
   elements.district.disabled = true;
   elements.district.replaceChildren(new Option('All areas', ''));
   byId('district-label').textContent = group.areaLabel;
+  byId('city-note').textContent = config.city_notes?.[group.code] || '';
   elements.status.textContent = `Loading ${group.name}…`;
   elements.results.replaceChildren();
   elements.more.hidden = true;
@@ -97,7 +98,16 @@ try {
   byId('edition').textContent = `${index.count.toLocaleString('en-CA')} records. ${index.edition}. Retrieved ${index.retrieved}.`;
   document.querySelector('label[for="group"]').textContent = config.label;
   document.querySelector('label[for="query"]').textContent = config.search;
-  for (const group of index.groups) elements.group.add(new Option(group.name, group.code));
+  const provinces = new Map();
+  for (const group of [...index.groups].sort((a, b) => (a.province || '').localeCompare(b.province || '') || a.name.localeCompare(b.name))) {
+    if (group.province && !provinces.has(group.province)) {
+      const options = element('optgroup');
+      options.label = group.province;
+      provinces.set(group.province, options);
+      elements.group.append(options);
+    }
+    (provinces.get(group.province) || elements.group).append(new Option(group.name, group.code));
+  }
   for (const [title, url] of config.related) { const link = element('a', title); link.href = url; byId('related').append(link); }
   elements.query.value = params.get('q') ?? (params.has('area') ? '' : config.default_query);
   const initial = index.groups.find(group => group.code === (params.get('area') || config.default_group)) || index.groups[0];
