@@ -2,6 +2,7 @@
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import os
 import shutil
 import tempfile
 import threading
@@ -20,7 +21,7 @@ def main():
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as p:
-                browser = p.chromium.launch()
+                browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'))
                 page = browser.new_page(viewport={'width': 390, 'height': 844})
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
@@ -33,6 +34,24 @@ def main():
                 page.wait_for_timeout(350)
                 assert page.locator('img').count() == 0
                 assert '0 matching records' in page.locator('#status').inner_text()
+                page.select_option('#group', 'Toronto')
+                page.wait_for_function("document.querySelector('#district option[value=\"Spadina-Fort York\"]') !== null")
+                page.select_option('#district', 'Spadina-Fort York')
+                page.fill('#query', '18 Niches')
+                page.wait_for_selector('.record')
+                assert '18 Niches' in page.locator('.record h3').all_text_contents()
+                assert 'mlat=' in page.get_by_text('View on map', exact=True).first.get_attribute('href')
+                share = page.locator('#share').get_attribute('href')
+                page.goto(share)
+                page.wait_for_selector('.record')
+                assert page.input_value('#district') == 'Spadina-Fort York'
+                assert page.input_value('#query') == '18 Niches'
+                page.get_by_role('link', name='Public art in downtown Calgary', exact=True).click()
+                assert page.get_by_role('link', name='About the source dataset').get_attribute('href') == 'https://data.calgary.ca/d/2kp2-hsy7'
+                page.get_by_role('link', name='Explore all matching records').click()
+                page.wait_for_selector('.record')
+                assert page.input_value('#group') == 'Calgary' and page.input_value('#district') == 'Downtown'
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
                 assert not errors, errors
                 browser.close()
         finally:

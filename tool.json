@@ -1,14 +1,18 @@
 {
   "id": "publicartatlas",
   "title": "Public Art Atlas",
-  "description": "Explore public artworks, artists and neighbourhoods in Vancouver and Montréal.",
+  "description": "Find public art in Calgary, Montréal, Toronto and Vancouver by artist, street or area, and open artwork locations on a map.",
   "category": "places",
   "tags": [
     "art",
     "sculpture",
     "Vancouver",
     "Montreal",
-    "walking"
+    "walking",
+    "Calgary",
+    "Toronto",
+    "Alberta",
+    "Ontario"
   ],
   "icon": "map",
   "url": "/publicartatlas/",
@@ -17,6 +21,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Vancouver’s public art registry and Montréal’s municipal collection record public artworks. The date below is when these files were retrieved."
+    "detail": "Four municipal catalogues cover Vancouver’s public art registry, Montréal’s municipal collection, Calgary’s public art locations and Toronto’s public art inventory."
   }
 }

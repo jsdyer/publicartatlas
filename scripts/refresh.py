@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
-"""Import the public-art catalogues of Vancouver and Montréal."""
+"""Import four municipal public-art catalogues."""
 import argparse
-from datetime import datetime, timezone
+import csv
+import io
+import math
+import re
+from datetime import date, datetime, timezone
 import json
 from pathlib import Path
 import tempfile
@@ -14,41 +18,106 @@ MONTREAL = "https://donnees.montreal.ca/dataset/2980db3a-9eb4-4c0e-b7c6-a6584cb7
 VANCOUVER_INFO = "https://opendata.vancouver.ca/explore/dataset/public-art/"
 MONTREAL_INFO = "https://www.donneesquebec.ca/recherche/fr/dataset/vmtl-art-public-information-sur-les-oeuvres-de-la-collection-municipale"
 
+CALGARY = "https://data.calgary.ca/api/views/2kp2-hsy7/rows.csv?accessType=DOWNLOAD"
+CALGARY_INFO = "https://data.calgary.ca/d/2kp2-hsy7"
+TORONTO = "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/bfdc6aa8-7ea6-4225-a3f7-e13d1d2b4018/resource/6bcc0225-14f0-4ff2-908c-48b0c457026e/download/public-art-4326.geojson"
+TORONTO_INFO = "https://open.toronto.ca/dataset/public-art/"
+CITIES = {
+    "Vancouver": ("vancouver.json", VANCOUVER_INFO, "Neighbourhood"),
+    "Montréal": ("montreal.json", MONTREAL_INFO, "Borough"),
+    "Calgary": ("calgary.json", CALGARY_INFO, "City area"),
+    "Toronto": ("toronto.json", TORONTO_INFO, "Ward"),
+}
 
-def read_json(url, path):
+
+def clean(value):
+    text = str(value or "").strip()
+    return "" if text.lower() in {"none", "null"} else text
+
+
+def attach_point(record, latitude, longitude):
+    try:
+        lat, lon = float(latitude), float(longitude)
+    except (ValueError, TypeError):
+        return
+    if math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180 and (lat, lon) != (0, 0):
+        record["point"] = [round(lat, 6), round(lon, 6)]
+
+
+def calgary_records(rows):
+    records = []
+    for row in rows:
+        title, artist, area = (clean(row[key]) for key in ("TITLE", "ARTIST", "TAB_NAME"))
+        details = [["Artist", artist], ["City area", area], ["Address", clean(row["ADDRESS"])]]
+        link = clean(row["WEBSITE"])
+        record = {"t": title or "Untitled", "s": artist or "Artist not supplied", "a": area,
+                  "d": [[key, value] for key, value in details if value],
+                  "l": link if link.startswith("https://") else CALGARY_INFO}
+        point = re.fullmatch(r"POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)", clean(row["POINT"]))
+        if point:
+            attach_point(record, point[2], point[1])
+        records.append(record)
+    return records
+
+
+def toronto_records(features):
+    records = []
+    for feature in features:
+        row = feature["properties"]
+        title, artist = (clean(row[key]) for key in ("TITLE", "ARTIST"))
+        ward = re.sub(r"\s*\(\d+\)$", "", clean(row["WARD_FULLNAME"]))
+        ward = re.sub(r"\s*-\s*", "-", ward)
+        details = [["Artist", artist], ["Ward", ward]]
+        for label, key in [("Address", "ADDRESS"), ("Year", "YEAR"), ("Type", "ARTWORK_TYPE"),
+                           ("Medium", "MEDIUM"), ("Program", "PROGRAM")]:
+            if value := clean(row[key]):
+                details.append([label, value])
+        record = {"t": title or "Untitled", "s": artist or "Artist not supplied", "a": ward,
+                  "d": [[key, value] for key, value in details if value], "l": TORONTO_INFO}
+        attach_point(record, row.get("LATITUDE"), row.get("LONGITUDE"))
+        records.append(record)
+    return records
+
+
+def read_source(url, path):
     if path:
-        return json.loads(Path(path).read_text(encoding="utf-8-sig"))
+        return Path(path).read_text(encoding="utf-8-sig")
     request = urllib.request.Request(url, headers={"User-Agent": "CoolCode.ca public-art catalogue"})
     with urllib.request.urlopen(request, timeout=90) as response:
-        return json.load(response)
+        return response.read().decode("utf-8-sig")
 
 
-def refresh(vancouver=None, artists=None, montreal=None):
-    works = read_json(VANCOUVER, vancouver)
-    people = read_json(ARTISTS, artists)
-    montreal_works = read_json(MONTREAL, montreal)
-    if len(works) < 500 or len(people) < 200 or len(montreal_works) < 200:
+def refresh(vancouver=None, artists=None, montreal=None, calgary=None, toronto=None, retrieved=None):
+    works = json.loads(read_source(VANCOUVER, vancouver))
+    people = json.loads(read_source(ARTISTS, artists))
+    montreal_works = json.loads(read_source(MONTREAL, montreal))
+    calgary_works = calgary_records(csv.DictReader(io.StringIO(read_source(CALGARY, calgary))))
+    toronto_works = toronto_records(json.loads(read_source(TORONTO, toronto))["features"])
+    if len(works) < 500 or len(people) < 200 or len(montreal_works) < 200 or len(calgary_works) < 100 or len(toronto_works) < 300:
         raise ValueError("A city download is unexpectedly small; previous data was kept")
     names = {str(p["artistid"]): " ".join(filter(None, [p.get("firstname"), p.get("lastname")])) for p in people}
-    groups = {"Vancouver": [], "Montréal": []}
+    groups = {"Vancouver": [], "Montréal": [], "Calgary": calgary_works, "Toronto": toronto_works}
     for work in works:
         artists_text = ", ".join(filter(None, (names.get(str(i), "") for i in (work.get("artists") or []))))
         details = [[label, str(value)] for label, value in [("Artist", artists_text), ("Neighbourhood", work.get("neighbourhood")), ("Address", work.get("siteaddress")), ("Material", work.get("primarymaterial")), ("Installed", work.get("yearofinstallation")), ("Status", work.get("status"))] if value]
         groups["Vancouver"].append({"t": work.get("title_of_work") or "Untitled", "s": artists_text or "Artist not supplied", "a": work.get("neighbourhood") or "Vancouver", "d": details, "k": " ".join(str(work.get(k) or "") for k in ("siteaddress", "sitename", "descriptionofwork")), "l": work.get("url") or VANCOUVER_INFO})
+        point = work.get("geo_point_2d") or {}
+        attach_point(groups["Vancouver"][-1], point.get("lat"), point.get("lon"))
     for work in montreal_works:
         artists_text = ", ".join(p.get("NomCollectif") or " ".join(filter(None, [p.get("Prenom"), p.get("Nom")])) for p in (work.get("Artistes") or []))
         details = [[label, str(value)] for label, value in [("Artist", artists_text), ("Borough", work.get("Arrondissement")), ("Address", work.get("AdresseCivique")), ("Park", work.get("Parc")), ("Material", work.get("MateriauxAng") or work.get("Materiaux")), ("Accession", work.get("NumeroAccession"))] if value]
         groups["Montréal"].append({"t": work.get("Titre") or "Sans titre", "s": artists_text or "Artist not supplied", "a": work.get("Arrondissement") or "Montréal", "d": details, "k": " ".join(str(work.get(k) or "") for k in ("AdresseCivique", "Parc", "Batiment")), "l": MONTREAL_INFO})
+        attach_point(groups["Montréal"][-1], work.get("CoordonneeLatitude"), work.get("CoordonneeLongitude"))
     dest = ROOT / "web/data"
     dest.mkdir(parents=True, exist_ok=True)
     entries = []
     for city, records in groups.items():
         records.sort(key=lambda r: r["t"])
-        filename = "vancouver.json" if city == "Vancouver" else "montreal.json"
+        filename, source, area_label = CITIES[city]
         atomic_json(dest / filename, records)
-        entries.append({"code": city, "name": city, "file": filename, "count": len(records)})
-    atomic_json(dest / "index.json", {"groups": entries, "count": sum(map(len, groups.values())), "retrieved": datetime.now(timezone.utc).date().isoformat(), "edition": "City catalogues; retrieved date shown", "source": VANCOUVER_INFO})
-    print(f'Saved {len(works)} Vancouver and {len(montreal_works)} Montréal works')
+        entries.append({"code": city, "name": city, "file": filename, "count": len(records), "source": source, "areaLabel": area_label})
+    atomic_json(dest / "index.json", {"groups": entries, "count": sum(map(len, groups.values())), "retrieved": (retrieved or datetime.now(timezone.utc).date()).isoformat(), "edition": "City catalogues; retrieved date shown", "source": VANCOUVER_INFO})
+    print(", ".join(f"{city}: {len(records)}" for city, records in groups.items()))
 
 
 def atomic_json(path, value):
@@ -63,5 +132,8 @@ if __name__ == "__main__":
     parser.add_argument("--vancouver")
     parser.add_argument("--artists")
     parser.add_argument("--montreal")
+    parser.add_argument("--calgary")
+    parser.add_argument("--toronto")
+    parser.add_argument("--retrieved", type=date.fromisoformat, help="Retrieval date of a saved set of source files")
     args = parser.parse_args()
-    refresh(args.vancouver, args.artists, args.montreal)
+    refresh(args.vancouver, args.artists, args.montreal, args.calgary, args.toronto, args.retrieved)

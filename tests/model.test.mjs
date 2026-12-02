@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { matches, normalise } from '../web/model.mjs';
+import { mapUrl, matches, normalise } from '../web/model.mjs';
 test('matches all terms regardless of case and accent', () => {
   const row = { t: 'Montréal Public Art', s: 'Patrick Coutu', a: 'Montréal', k: 'Source', d: [] };
   assert.equal(matches(row, 'montreal coutu'), true);
@@ -10,4 +10,9 @@ test('matches all terms regardless of case and accent', () => {
 test('treats markup as plain searchable text', () => {
   assert.equal(matches({ t: '<img>', d: [] }, '<img>'), true);
   assert.equal(normalise('Québec'), 'quebec');
+});
+
+test('maps only usable published coordinates', () => {
+  assert.equal(mapUrl([43.64, -79.39]), 'https://www.openstreetmap.org/?mlat=43.64&mlon=-79.39#map=17/43.64/-79.39');
+  for (const point of [undefined, [91, 1], [1, NaN], ['1', '2']]) assert.equal(mapUrl(point), null);
 });

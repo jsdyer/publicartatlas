@@ -1,10 +1,10 @@
 {
   "label": "City",
-  "search": "Artwork, artist, street or neighbourhood",
+  "search": "Artwork, artist, street or material",
   "default_group": "Vancouver",
   "default_query": "Captain George Vancouver",
-  "source_note": "Vancouver’s public art registry and Montréal’s municipal collection record public artworks. The date below is when these files were retrieved.",
-  "credit": "City of Vancouver Open Government Licence and Montréal CC BY 4.0. Artist and municipal credits are retained with the work.",
+  "source_note": "Four municipal catalogues cover Vancouver’s public art registry, Montréal’s municipal collection, Calgary’s public art locations and Toronto’s public art inventory.",
+  "credit": "Contains public sector information made available under the City of Vancouver Open Government Licence, Montréal CC BY 4.0, the City of Calgary Open Data Terms of Use and the Open Government Licence – Toronto. Artist credits are shown as published.",
   "related": [
     [
       "Museum collections through time",
@@ -39,6 +39,20 @@
       "Public art in Montréal’s Plateau-Mont-Royal",
       "Montréal",
       "Plateau"
+    ],
+    [
+      "calgary-downtown-public-art",
+      "Public art in downtown Calgary",
+      "Calgary",
+      "",
+      "Downtown"
+    ],
+    [
+      "toronto-spadina-fort-york-public-art",
+      "Public art in Toronto’s Spadina-Fort York ward",
+      "Toronto",
+      "",
+      "Spadina-Fort York"
     ]
   ]
 }

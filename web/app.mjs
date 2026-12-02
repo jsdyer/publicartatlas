@@ -1,6 +1,6 @@
-import { matches, recordText } from './model.mjs';
+import { mapUrl, matches, recordText } from './model.mjs';
 const byId = id => document.getElementById(id);
-const elements = { group: byId('group'), options: byId('group-options'), query: byId('query'), status: byId('status'), results: byId('results'), more: byId('more') };
+const elements = { group: byId('group'), district: byId('district'), query: byId('query'), status: byId('status'), results: byId('results'), more: byId('more') };
 const params = new URLSearchParams(location.search);
 let config, index, selectedGroup, records = [], matched = [], visible = 30, requestNumber = 0;
 
@@ -11,7 +11,15 @@ function element(tag, text, className) {
   return node;
 }
 function render() {
-  matched = records.filter(record => matches(record, elements.query.value));
+  if (!selectedGroup) return;
+  const district = elements.district.value;
+  matched = records.filter(record => (!district || record.a === district) && matches(record, elements.query.value));
+  const share = new URL(location.pathname, location.origin);
+  share.searchParams.set('area', selectedGroup.code);
+  share.searchParams.set('q', elements.query.value.trim());
+  if (district) share.searchParams.set('district', district);
+  byId('share').href = share;
+  byId('share').hidden = false;
   elements.results.replaceChildren();
   for (const record of matched.slice(0, visible)) {
     const card = element('article', '', 'record');
@@ -28,24 +36,26 @@ function render() {
         card.append(link);
       }
     } catch { /* An invalid source URL is omitted. */ }
+    const map = mapUrl(record.point);
+    if (map) {
+      const link = element('a', 'View on map');
+      link.href = map;
+      link.rel = 'noreferrer';
+      card.append(link);
+    }
     elements.results.append(card);
   }
   const noun = matched.length === 1 ? 'record' : 'records';
   elements.status.textContent = `${matched.length.toLocaleString('en-CA')} matching ${noun} in ${selectedGroup.name}. Showing ${Math.min(visible, matched.length).toLocaleString('en-CA')}.`;
   elements.more.hidden = matched.length <= visible;
 }
-function currentGroup() {
-  const typed = elements.group.value.trim().toLocaleLowerCase('en-CA');
-  return index.groups.find(group => group.name.toLocaleLowerCase('en-CA') === typed || group.code.toLocaleLowerCase('en-CA') === typed);
-}
-async function loadGroup(group) {
-  if (!group) {
-    elements.status.textContent = 'Choose a place from the suggestions to load its records.';
-    elements.results.replaceChildren();
-    elements.more.hidden = true;
-    return;
-  }
+async function loadGroup(group, district = '') {
   const request = ++requestNumber;
+  selectedGroup = null;
+  byId('share').hidden = true;
+  elements.district.disabled = true;
+  elements.district.replaceChildren(new Option('All areas', ''));
+  byId('district-label').textContent = group.areaLabel;
   elements.status.textContent = `Loading ${group.name}…`;
   elements.results.replaceChildren();
   elements.more.hidden = true;
@@ -56,7 +66,13 @@ async function loadGroup(group) {
     if (request !== requestNumber) return;
     if (!Array.isArray(data)) throw new Error('Unexpected data format');
     selectedGroup = group;
-    elements.group.value = group.name;
+    elements.group.value = group.code;
+    const areas = [...new Set(data.map(record => record.a).filter(area => area && area !== group.name))];
+    for (const area of areas.sort((a, b) => a.localeCompare(b, 'en-CA'))) {
+      elements.district.add(new Option(area, area));
+    }
+    elements.district.value = areas.includes(district) ? district : '';
+    elements.district.disabled = !areas.length;
     records = data.map(record => ({ ...record, _search: recordText(record) }));
     visible = 30;
     render();
@@ -64,24 +80,13 @@ async function loadGroup(group) {
     if (request === requestNumber) elements.status.textContent = `Could not load ${group.name}. Check your connection and select the place again.`;
   }
 }
-let timer;
-elements.group.addEventListener('input', () => {
-  clearTimeout(timer);
-  timer = setTimeout(() => {
-    const group = currentGroup();
-    if (group && group.code !== selectedGroup?.code) loadGroup(group);
-    else if (!group) {
-      requestNumber += 1;
-      elements.status.textContent = 'Choose a place from the suggestions to load its records.';
-      elements.results.replaceChildren();
-      elements.more.hidden = true;
-    }
-  }, 180);
+elements.group.addEventListener('change', () => {
+  const group = index.groups.find(item => item.code === elements.group.value);
+  elements.query.value = '';
+  loadGroup(group);
 });
-elements.query.addEventListener('input', () => {
-  clearTimeout(timer);
-  timer = setTimeout(() => { if (currentGroup() && selectedGroup?.code === currentGroup().code) { visible = 30; render(); } }, 180);
-});
+elements.district.addEventListener('change', () => { visible = 30; render(); });
+elements.query.addEventListener('input', () => { visible = 30; render(); });
 elements.more.addEventListener('click', () => { visible += 30; render(); });
 try {
   const [configResponse, indexResponse] = await Promise.all([fetch(new URL('./config.json', import.meta.url)), fetch(new URL('./data/index.json', import.meta.url))]);
@@ -90,14 +95,13 @@ try {
   byId('source-note').textContent = config.source_note;
   byId('credit').textContent = config.credit;
   byId('edition').textContent = `${index.count.toLocaleString('en-CA')} records. ${index.edition}. Retrieved ${index.retrieved}.`;
-  byId('source').href = index.source;
   document.querySelector('label[for="group"]').textContent = config.label;
   document.querySelector('label[for="query"]').textContent = config.search;
-  for (const group of index.groups) { const option = document.createElement('option'); option.value = group.name; elements.options.append(option); }
+  for (const group of index.groups) elements.group.add(new Option(group.name, group.code));
   for (const [title, url] of config.related) { const link = element('a', title); link.href = url; byId('related').append(link); }
-  elements.query.value = params.get('q') ?? config.default_query;
+  elements.query.value = params.get('q') ?? (params.has('area') ? '' : config.default_query);
   const initial = index.groups.find(group => group.code === (params.get('area') || config.default_group)) || index.groups[0];
-  await loadGroup(initial);
+  await loadGroup(initial, params.get('district'));
 } catch (error) {
   elements.status.textContent = 'The data catalogue could not be loaded. Reload the page to try again.';
 }
