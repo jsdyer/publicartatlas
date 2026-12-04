@@ -98,6 +98,17 @@ def main():
                 page.click('#map-toggle')
                 page.locator('.atlas-pin').first.press('Enter')
                 assert 'Launch Time' in page.locator('#map-selection h3').inner_text()
+                page.set_viewport_size({'width': 320, 'height': 760})
+                for city, term in [('Victoria', 'Hands of Time'), ('Ottawa', 'Bank Street Bicycle Racks'),
+                                   ('Edmonton', 'City Hall'), ('Surrey', 'Clayton Community Centre')]:
+                    page.select_option('#group', city)
+                    page.locator('#suggestions').get_by_text(term, exact=True).click()
+                    page.wait_for_selector('.record')
+                    assert page.input_value('#group') == city and page.input_value('#query') == term
+                    assert 'Catalogue retrieved' in page.locator('#city-note').inner_text()
+                    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'), city
+                    page.click('#map-toggle')
+                    page.locator('.atlas-pin').first.wait_for()
                 static = browser.new_context(java_script_enabled=False)
                 offline = static.new_page()
                 offline.goto(f'http://127.0.0.1:{server.server_port}/example-tool/places/')

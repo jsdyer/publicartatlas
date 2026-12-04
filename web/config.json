@@ -3,8 +3,8 @@
   "search": "Artwork, artist, street or material",
   "default_group": "Vancouver",
   "default_query": "",
-  "source_note": "Search municipal registries, inventories and mapped public-art tours from six Canadian cities. Each publisher defines which works and locations it includes.",
-  "credit": "Municipal data credits: City of Vancouver Open Government Licence, Ville de Montréal CC BY 4.0, City of Calgary Open Data Terms of Use, Open Government Licence – Toronto, Open Government Licence – City of Fredericton and City of Saskatoon Open Data. Artist credits are shown as published.",
+  "source_note": "Each city chooses which works to include. Some inventories cover indoor pieces, former installations or several stops for one work. Check local access before visiting.",
+  "credit": "Municipal data credits: City of Vancouver Open Government Licence, Ville de Montréal CC BY 4.0, City of Calgary Open Data Terms of Use, Open Government Licence – Toronto, Open Government Licence – City of Fredericton and City of Saskatoon Open Data. Additional sources include the Edmonton Arts Council via City of Edmonton Open Data, City of Ottawa Open Data (licence 2.0), City of Surrey Open Data and City of Victoria Open Data. Artist credits are shown as published.",
   "related": [
     [
       "Museum collections through time",
@@ -67,6 +67,30 @@
       "Saskatoon",
       "",
       "River Landing"
+    ],
+    [
+      "edmonton-city-hall-art",
+      "Public art at Edmonton City Hall",
+      "Edmonton",
+      "City Hall"
+    ],
+    [
+      "ottawa-bank-street-bicycle-racks",
+      "Art you can lock a bike to on Bank Street in Ottawa",
+      "Ottawa",
+      "Bank Street Bicycle Racks"
+    ],
+    [
+      "surrey-clayton-community-centre",
+      "Art at Clayton Community Centre in Surrey",
+      "Surrey",
+      "Clayton Community Centre"
+    ],
+    [
+      "victoria-hands-of-time",
+      "Find the Hands of Time sculptures in Victoria",
+      "Victoria",
+      "Hands of Time"
     ]
   ],
   "city_notes": {
@@ -75,6 +99,10 @@
     "Toronto": "Toronto includes its Public Art & Monuments Collection and Percent for Public Art inventory. Its geographic filter uses wards.",
     "Vancouver": "Vancouver’s public art registry identifies neighbourhoods and installation status where supplied.",
     "Fredericton": "The City of Fredericton’s Art In Public Places tour covers works at civic, university and gallery sites in and around Fredericton. The location filter uses the site named on the tour. Map links follow the city’s published pins.",
-    "Saskatoon": "The City of Saskatoon’s public art StoryMap groups stops into six tour areas. A work at multiple locations can have several stops. A stop without coordinates can still be found by its published site."
+    "Saskatoon": "The City of Saskatoon’s public art StoryMap groups stops into six tour areas. A work at multiple locations can have several stops. A stop without coordinates can still be found by its published site.",
+    "Edmonton": "Explore the Edmonton Arts Council collection by site. Open the original artwork page for the story behind a piece. Try City Hall to find both spellings of the site.",
+    "Ottawa": "Ottawa’s historical Cultural Spaces Inventory includes artworks and public art sites. Some titles repeat at separate stops. Search by street or title. This inventory has no dedicated artist field and locations may have changed.",
+    "Surrey": "Find art in parks, libraries and recreation centres by site or artist. Dates appear with the artist where the city supplies them.",
+    "Victoria": "These are the entries Victoria classifies as public art in its wider inventory of art, monuments and plaques. Filter by art type or search the whole collection to include works without a type."
   }
 }

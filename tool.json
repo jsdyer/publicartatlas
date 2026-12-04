@@ -1,7 +1,7 @@
 {
   "id": "publicartatlas",
   "title": "Public Art Atlas",
-  "description": "Map public art in Calgary, Fredericton, Montréal, Saskatoon, Toronto and Vancouver. Search by artist, street or area.",
+  "description": "Explore public art maps for ten Canadian cities. Find sculptures, murals and installations by artist, title, street or site.",
   "category": "places",
   "tags": [
     "art",
@@ -16,7 +16,13 @@
     "Fredericton",
     "Saskatoon",
     "New Brunswick",
-    "Saskatchewan"
+    "Saskatchewan",
+    "Edmonton",
+    "Ottawa",
+    "Surrey",
+    "Victoria",
+    "British Columbia",
+    "murals"
   ],
   "icon": "map",
   "url": "/publicartatlas/",
@@ -25,6 +31,6 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Municipal art catalogues and public-art tours from Calgary, Fredericton, Montréal, Saskatoon, Toronto and Vancouver."
+    "detail": "Municipal art catalogues and tours from Calgary, Edmonton, Fredericton, Montréal, Ottawa, Saskatoon, Surrey, Toronto, Vancouver and Victoria, including Ottawa’s historical inventory."
   }
 }

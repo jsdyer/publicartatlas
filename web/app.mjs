@@ -43,7 +43,7 @@ function render(more = false) {
   for (const record of matched.slice(0, visible)) {
     elements.results.append(renderCard(record));
   }
-  if (!more) updateMap(matched, `${selectedGroup.name} · Catalogue retrieved ${index.retrieved}. Published locations may be approximate. Check access before visiting.`, renderCard);
+  if (!more) updateMap(matched, `${selectedGroup.name} · Catalogue retrieved ${selectedGroup.retrieved || index.retrieved}. Published locations may be approximate. Check access before visiting.`, renderCard);
   const noun = matched.length === 1 ? 'record' : 'records';
   elements.status.textContent = `${matched.length.toLocaleString('en-CA')} matching ${noun} in ${selectedGroup.name}. Showing ${Math.min(visible, matched.length).toLocaleString('en-CA')}.`;
   elements.more.hidden = matched.length <= visible;
@@ -54,9 +54,12 @@ async function loadGroup(group, district = '') {
   selectedGroup = null;
   byId('share').hidden = true;
   elements.district.disabled = true;
-  elements.district.replaceChildren(new Option('All areas', ''));
+  elements.district.replaceChildren(new Option('All', ''));
   byId('district-label').textContent = group.areaLabel;
-  byId('city-note').textContent = config.city_notes?.[group.code] || '';
+  byId('city-note').textContent = `${config.city_notes?.[group.code] || ''} Catalogue retrieved ${group.retrieved || index.retrieved}.`;
+  const suggestions = byId('suggestions');
+  suggestions.hidden = true;
+  suggestions.replaceChildren();
   elements.status.textContent = `Loading ${group.name}…`;
   elements.results.replaceChildren();
   elements.more.hidden = true;
@@ -75,6 +78,16 @@ async function loadGroup(group, district = '') {
     elements.district.value = areas.includes(district) ? district : '';
     elements.district.disabled = !areas.length;
     records = data.map(record => ({ ...record, _search: recordText(record) }));
+    for (const [, title, city, query, area = ''] of config.examples || []) {
+      if (city !== group.code) continue;
+      const link = element('a', query || area);
+      link.title = title;
+      const search = new URLSearchParams({ area: city, q: query });
+      if (area) search.set('district', area);
+      link.href = `?${search}`;
+      suggestions.append(suggestions.childElementCount ? ' · ' : 'Try ', link);
+      suggestions.hidden = false;
+    }
     visible = 30;
     render();
   } catch (error) {
@@ -95,7 +108,7 @@ try {
   [config, index] = await Promise.all([configResponse.json(), indexResponse.json()]);
   byId('source-note').textContent = config.source_note;
   byId('credit').textContent = config.credit;
-  byId('edition').textContent = `${index.count.toLocaleString('en-CA')} records. ${index.edition}. Retrieved ${index.retrieved}.`;
+  byId('edition').textContent = `${index.count.toLocaleString('en-CA')} records. ${index.groups.length} cities. Most recent collection retrieved ${index.retrieved}. Each city shows its own date.`;
   document.querySelector('label[for="group"]').textContent = config.label;
   document.querySelector('label[for="query"]').textContent = config.search;
   const provinces = new Map();
@@ -106,7 +119,7 @@ try {
       provinces.set(group.province, options);
       elements.group.append(options);
     }
-    (provinces.get(group.province) || elements.group).append(new Option(group.name, group.code));
+    (provinces.get(group.province) || elements.group).append(new Option(`${group.name} (${group.count})`, group.code));
   }
   for (const [title, url] of config.related) { const link = element('a', title); link.href = url; byId('related').append(link); }
   elements.query.value = params.get('q') ?? (params.has('area') ? '' : config.default_query);

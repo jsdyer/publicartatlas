@@ -11,6 +11,7 @@ from pathlib import Path
 import tempfile
 import urllib.request
 
+import city_inventories as inventories
 from fredericton import FREDERICTON, FREDERICTON_INFO, fredericton_records
 from saskatchewan import SASKATOON, SASKATOON_INFO, saskatoon_records
 
@@ -26,6 +27,7 @@ CALGARY_INFO = "https://data.calgary.ca/d/2kp2-hsy7"
 TORONTO = "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/bfdc6aa8-7ea6-4225-a3f7-e13d1d2b4018/resource/6bcc0225-14f0-4ff2-908c-48b0c457026e/download/public-art-4326.geojson"
 TORONTO_INFO = "https://open.toronto.ca/dataset/public-art/"
 CITIES = {
+    **inventories.CITIES,
     "Vancouver": ("vancouver.json", VANCOUVER_INFO, "Neighbourhood", "British Columbia"),
     "Montréal": ("montreal.json", MONTREAL_INFO, "Borough", "Quebec"),
     "Calgary": ("calgary.json", CALGARY_INFO, "City area", "Alberta"),
@@ -92,7 +94,7 @@ def read_source(url, path):
         return response.read().decode("utf-8-sig")
 
 
-def refresh(vancouver=None, artists=None, montreal=None, calgary=None, toronto=None, retrieved=None, fredericton=None, saskatoon=None):
+def original_groups(vancouver=None, artists=None, montreal=None, calgary=None, toronto=None, fredericton=None, saskatoon=None):
     works = json.loads(read_source(VANCOUVER, vancouver))
     people = json.loads(read_source(ARTISTS, artists))
     montreal_works = json.loads(read_source(MONTREAL, montreal))
@@ -116,15 +118,35 @@ def refresh(vancouver=None, artists=None, montreal=None, calgary=None, toronto=N
         details = [[label, str(value)] for label, value in [("Artist", artists_text), ("Borough", work.get("Arrondissement")), ("Address", work.get("AdresseCivique")), ("Park", work.get("Parc")), ("Material", work.get("MateriauxAng") or work.get("Materiaux")), ("Accession", work.get("NumeroAccession"))] if value]
         groups["Montréal"].append({"t": work.get("Titre") or "Sans titre", "s": artists_text or "Artist not supplied", "a": work.get("Arrondissement") or "Montréal", "d": details, "k": " ".join(str(work.get(k) or "") for k in ("AdresseCivique", "Parc", "Batiment")), "l": MONTREAL_INFO})
         attach_point(groups["Montréal"][-1], work.get("CoordonneeLatitude"), work.get("CoordonneeLongitude"))
+    return groups
+
+
+def refresh(retrieved=None, inventories_only=False, **paths):
     dest = ROOT / "web/data"
     dest.mkdir(parents=True, exist_ok=True)
+    stamp = (retrieved or datetime.now(timezone.utc).date()).isoformat()
     entries = []
+    groups = {}
+    for city, url in inventories.EXPORTS.items():
+        groups[city] = inventories.read_inventory(city, read_source(url, paths.pop(city.lower(), None)))
+    if inventories_only:
+        if any(paths.values()):
+            raise ValueError("Other city files cannot be used with --inventories-only")
+        previous = json.loads((dest / "index.json").read_text())
+        for group in previous["groups"]:
+            if group["code"] not in groups:
+                group.setdefault("retrieved", previous["retrieved"])
+                entries.append(group)
+    else:
+        groups = {**original_groups(**paths), **groups}
     for city, records in groups.items():
         records.sort(key=lambda r: r["t"])
         filename, source, area_label, province = CITIES[city]
         atomic_json(dest / filename, records)
-        entries.append({"code": city, "name": city, "file": filename, "count": len(records), "source": source, "areaLabel": area_label, "province": province})
-    atomic_json(dest / "index.json", {"groups": entries, "count": sum(map(len, groups.values())), "retrieved": (retrieved or datetime.now(timezone.utc).date()).isoformat(), "edition": "City catalogues; retrieved date shown", "source": VANCOUVER_INFO})
+        entries.append({"code": city, "name": city, "file": filename, "count": len(records), "source": source, "areaLabel": area_label, "province": province, "retrieved": stamp})
+    atomic_json(dest / "index.json", {"groups": entries, "count": sum(g["count"] for g in entries),
+                                      "retrieved": max(g["retrieved"] for g in entries),
+                                      "edition": "City catalogues with individual retrieval dates", "source": VANCOUVER_INFO})
     print(", ".join(f"{city}: {len(records)}" for city, records in groups.items()))
 
 
@@ -144,6 +166,9 @@ if __name__ == "__main__":
     parser.add_argument("--toronto")
     parser.add_argument("--fredericton")
     parser.add_argument("--saskatoon")
+    for city in inventories.EXPORTS:
+        parser.add_argument("--" + city.lower())
+    parser.add_argument("--inventories-only", action="store_true", help="Refresh Edmonton, Ottawa, Surrey and Victoria only")
     parser.add_argument("--retrieved", type=date.fromisoformat, help="Retrieval date of a saved set of source files")
     args = parser.parse_args()
     refresh(**vars(args))
