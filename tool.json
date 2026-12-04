@@ -1,7 +1,7 @@
 {
   "id": "publicartatlas",
   "title": "Public Art Atlas",
-  "description": "Find public art by artist, street or area in Calgary, Fredericton, Montréal, Saskatoon, Toronto and Vancouver. Open published artwork locations on a map.",
+  "description": "Map public art in Calgary, Fredericton, Montréal, Saskatoon, Toronto and Vancouver. Search by artist, street or area.",
   "category": "places",
   "tags": [
     "art",

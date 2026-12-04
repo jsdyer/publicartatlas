@@ -2,7 +2,7 @@
   "label": "City",
   "search": "Artwork, artist, street or material",
   "default_group": "Vancouver",
-  "default_query": "Captain George Vancouver",
+  "default_query": "",
   "source_note": "Search municipal registries, inventories and mapped public-art tours from six Canadian cities. Each publisher defines which works and locations it includes.",
   "credit": "Municipal data credits: City of Vancouver Open Government Licence, Ville de Montréal CC BY 4.0, City of Calgary Open Data Terms of Use, Open Government Licence – Toronto, Open Government Licence – City of Fredericton and City of Saskatoon Open Data. Artist credits are shown as published.",
   "related": [

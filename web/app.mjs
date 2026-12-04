@@ -1,4 +1,5 @@
-import { mapUrl, matches, recordText } from './model.mjs';
+import { addMapLinks, resetMap, updateMap } from './atlas-map.mjs';
+import { matches, recordText } from './model.mjs';
 const byId = id => document.getElementById(id);
 const elements = { group: byId('group'), district: byId('district'), query: byId('query'), status: byId('status'), results: byId('results'), more: byId('more') };
 const params = new URLSearchParams(location.search);
@@ -10,7 +11,25 @@ function element(tag, text, className) {
   if (className) node.className = className;
   return node;
 }
-function render() {
+function renderCard(record, insideMap = false) {
+  const card = element('article', '', 'record');
+  card.append(element('h3', record.t), element('p', record.s));
+  const list = document.createElement('dl');
+  for (const [label, value] of record.d || []) list.append(element('dt', label), element('dd', value));
+  card.append(list);
+  try {
+    const destination = new URL(record.l);
+    if (destination.protocol === 'https:') {
+      const link = element('a', 'Original source');
+      link.href = destination.href;
+      link.rel = 'noopener';
+      card.append(link);
+    }
+  } catch { /* An invalid source URL is omitted. */ }
+  addMapLinks(card, record, insideMap);
+  return card;
+}
+function render(more = false) {
   if (!selectedGroup) return;
   const district = elements.district.value;
   matched = records.filter(record => (!district || record.a === district) && matches(record, elements.query.value));
@@ -22,34 +41,15 @@ function render() {
   byId('share').hidden = false;
   elements.results.replaceChildren();
   for (const record of matched.slice(0, visible)) {
-    const card = element('article', '', 'record');
-    card.append(element('h3', record.t), element('p', record.s));
-    const list = document.createElement('dl');
-    for (const [label, value] of record.d || []) list.append(element('dt', label), element('dd', value));
-    card.append(list);
-    try {
-      const destination = new URL(record.l);
-      if (destination.protocol === 'https:') {
-        const link = element('a', 'Original source');
-        link.href = destination.href;
-        link.rel = 'noopener';
-        card.append(link);
-      }
-    } catch { /* An invalid source URL is omitted. */ }
-    const map = mapUrl(record.point);
-    if (map) {
-      const link = element('a', 'View on map');
-      link.href = map;
-      link.rel = 'noreferrer';
-      card.append(link);
-    }
-    elements.results.append(card);
+    elements.results.append(renderCard(record));
   }
+  if (!more) updateMap(matched, `${selectedGroup.name} · Catalogue retrieved ${index.retrieved}. Published locations may be approximate. Check access before visiting.`, renderCard);
   const noun = matched.length === 1 ? 'record' : 'records';
   elements.status.textContent = `${matched.length.toLocaleString('en-CA')} matching ${noun} in ${selectedGroup.name}. Showing ${Math.min(visible, matched.length).toLocaleString('en-CA')}.`;
   elements.more.hidden = matched.length <= visible;
 }
 async function loadGroup(group, district = '') {
+  resetMap();
   const request = ++requestNumber;
   selectedGroup = null;
   byId('share').hidden = true;
@@ -88,7 +88,7 @@ elements.group.addEventListener('change', () => {
 });
 elements.district.addEventListener('change', () => { visible = 30; render(); });
 elements.query.addEventListener('input', () => { visible = 30; render(); });
-elements.more.addEventListener('click', () => { visible += 30; render(); });
+elements.more.addEventListener('click', () => { visible += 30; render(true); });
 try {
   const [configResponse, indexResponse] = await Promise.all([fetch(new URL('./config.json', import.meta.url)), fetch(new URL('./data/index.json', import.meta.url))]);
   if (!configResponse.ok || !indexResponse.ok) throw new Error('The catalogue could not be loaded');

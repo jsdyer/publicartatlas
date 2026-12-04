@@ -25,14 +25,39 @@ def main():
                 page = browser.new_page(viewport={'width': 390, 'height': 844})
                 errors = []
                 page.on('pageerror', lambda error: errors.append(str(error)))
+                page.route('https://**/*', lambda route: route.abort())
+                tiles = []
+                def fail_tile(route):
+                    tiles.append(route.request.url)
+                    route.abort()
+                page.route('https://tile.openstreetmap.org/**', fail_tile)
                 page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/')
                 page.wait_for_selector('.record', timeout=30000)
                 assert 'matching record' in page.locator('#status').inner_text()
                 assert page.locator('#query').bounding_box()['y'] < 844
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                assert not tiles
+                page.set_viewport_size({'width': 320, 'height': 760})
+                page.click('#map-toggle')
+                page.wait_for_selector('.atlas-pin')
+                page.wait_for_function("document.querySelector('#map-notice').textContent.includes('streets')")
+                assert tiles and page.locator('.atlas-pin.grouped').count()
+                first = page.locator('#results .record:has(.show-pin)').first
+                name = first.locator('h3').inner_text()
+                first.locator('.show-pin').click()
+                assert page.locator('#map-selection h3').inner_text() == name
+                assert 'mlat=' in page.locator('#map-selection a[href*="openstreetmap"]').get_attribute('href')
+                assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.click('#map-fit')
+                assert not page.locator('#map-selection h3').count()
+                page.locator('.atlas-pin.grouped').first.click()
+                page.click('#map-toggle')
+                assert not page.locator('#map-panel').is_visible()
+                page.set_viewport_size({'width': 390, 'height': 844})
                 page.locator('#query').fill('<img src=x onerror=alert(1)>')
                 page.wait_for_timeout(350)
-                assert page.locator('img').count() == 0
+                assert page.locator('#results img').count() == 0
+                assert not page.locator('#map-tools').is_visible()
                 assert '0 matching records' in page.locator('#status').inner_text()
                 page.select_option('#group', 'Toronto')
                 page.wait_for_function("document.querySelector('#district option[value=\"Spadina-Fort York\"]') !== null")
@@ -40,7 +65,7 @@ def main():
                 page.fill('#query', '18 Niches')
                 page.wait_for_selector('.record')
                 assert '18 Niches' in page.locator('.record h3').all_text_contents()
-                assert 'mlat=' in page.get_by_text('View on map', exact=True).first.get_attribute('href')
+                assert 'mlat=' in page.get_by_text('OpenStreetMap ↗', exact=True).first.get_attribute('href')
                 share = page.locator('#share').get_attribute('href')
                 page.goto(share)
                 page.wait_for_selector('.record')
@@ -68,8 +93,11 @@ def main():
                 assert page.input_value('#group') == 'Saskatoon' and page.input_value('#district') == 'River Landing'
                 page.fill('#query', 'Launch Time')
                 assert page.locator('.record').count() == 1
-                assert '52.122516' in page.get_by_text('View on map', exact=True).get_attribute('href')
+                assert '52.122516' in page.get_by_text('OpenStreetMap ↗', exact=True).get_attribute('href')
                 assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+                page.click('#map-toggle')
+                page.locator('.atlas-pin').first.press('Enter')
+                assert 'Launch Time' in page.locator('#map-selection h3').inner_text()
                 static = browser.new_context(java_script_enabled=False)
                 offline = static.new_page()
                 offline.goto(f'http://127.0.0.1:{server.server_port}/example-tool/places/')

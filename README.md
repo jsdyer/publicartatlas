@@ -3,8 +3,13 @@
 Search municipal public art records in Calgary, Fredericton, Montréal, Saskatoon, Toronto and Vancouver. The city and area filters, artist search and map links work without a CoolCode account.
 
 <!-- coolcode:guide -->
-Choose a city within a province. Filter by Calgary city area, Fredericton tour location, Montréal borough, Saskatoon tour area, Toronto ward or Vancouver neighbourhood. The city guides show record counts for each published area. Search for an artist, street, title or material when supplied. Each record links to its municipal source or the publisher’s artwork link. OpenStreetMap links use the published coordinates. Use “Link to this search” to share the city, area and search text.
+Choose Load street map to see all matching locations. Select a number to zoom in or browse records at the same spot. Use Fit results to return to the full set. Choose a city within a province. Filter by Calgary city area, Fredericton tour location, Montréal borough, Saskatoon tour area, Toronto ward or Vancouver neighbourhood. The city guides show record counts for each published area. Search for an artist, street, title or material when supplied. Each record links to its municipal source or the publisher’s artwork link. OpenStreetMap links use the published coordinates. Use “Link to this search” to share the city, area and search text.
 <!-- /coolcode:guide -->
+
+## Street map
+The optional map uses a local copy of Leaflet 1.9.4 (licence in `web/vendor/LEAFLET-LICENSE`). Opening it requests street tiles from OpenStreetMap, which receives the viewed area and your IP address. Following a direct OpenStreetMap link shares that point. Search text stays in your browser unless you share the search URL. No device location permission is requested.
+
+All filtered records with usable Canadian coordinates appear, including matches beyond the first page of cards. A number groups nearby pins at the current zoom. Records without coordinates remain searchable. Locations are source estimates and may identify a site rather than a particular entrance. Check access and status with the publisher.
 
 ## Data and attribution
 

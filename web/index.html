@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="{{DESCRIPTION}}"><title>Find Canadian public art by city, artist or location · CoolCode</title>
-<link rel="stylesheet" href="./style.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
+<meta name="description" content="{{DESCRIPTION}}"><title>Canadian public art map by city, artist or location · CoolCode</title>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./atlas-map.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Source and instructions</a></header>
 <main id="main"><div class="eyebrow">CANADIAN DATA EXPLORER</div><h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}
@@ -9,9 +9,17 @@
 <div class="controls"><div><label for="group">City</label><select id="group"></select></div>
 <div><label for="district" id="district-label">Area</label><select id="district" disabled><option value="">All areas</option></select></div>
 <div><label for="query">Search records</label><input type="search" id="query" autocomplete="off"></div></div>
-<p class="hint" id="hint">Choose a city and area, or search by artwork, artist or street. Map links open the published artwork coordinates on OpenStreetMap.</p>
+<p class="hint" id="hint">Choose a city and area, or search by artwork, artist or street.</p>
 <p><a id="share" hidden>Link to this search</a></p>
-<p id="city-note"></p><p id="status" role="status" aria-live="polite">Loading the data catalogue…</p><div id="results" class="results"></div>
+<p id="city-note"></p><p id="status" role="status" aria-live="polite">Loading the data catalogue…</p><div id="map-tools" hidden>
+<div class="map-actions"><button type="button" id="map-toggle" aria-expanded="false" aria-controls="map-panel">Load street map</button><strong id="map-count"></strong></div>
+<small>Opening a map loads street tiles from OpenStreetMap, which receives your IP address and the area viewed. Search text stays here.</small>
+<div id="map-panel" hidden>
+<div class="map-actions"><button type="button" id="map-fit">Fit results</button><span>Choose a dot for details. Numbers group nearby records. <a href="#results">Skip to list</a></span></div>
+<div id="street-map" role="region" aria-label="Matching locations. Use arrow keys to pan and plus or minus to zoom." tabindex="0"></div>
+<small id="map-caption"></small><p id="map-notice" role="status"></p><div id="map-selection" tabindex="-1"></div>
+</div></div>
+<div id="results" tabindex="-1" class="results"></div>
 <button type="button" id="more" hidden>Show more results</button><noscript>Enable JavaScript to search, or browse the sample pages below.</noscript></section>
 <!-- data-result-links -->
 <!-- common-use-links -->
