@@ -1,11 +1,15 @@
+from datetime import date
 import json
 from pathlib import Path
 import sys
+import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'scripts'))
 from city_inventories import municipal_rows, read_inventory
+from refresh import CITIES, refresh
 
 
 class InventoryTests(unittest.TestCase):
@@ -37,3 +41,18 @@ class InventoryTests(unittest.TestCase):
             group = next(g for g in index['groups'] if g['code'] == city)
             rows = json.loads((base / group['file']).read_text())
             self.assertTrue(any(title in r['t'] and 'point' in r for r in rows))
+
+    def test_only_complete_online_collections_claim_a_full_source_check(self):
+        with tempfile.TemporaryDirectory() as directory, patch("refresh.ROOT", Path(directory)), \
+                patch("refresh.read_source"), patch("refresh.inventories.read_inventory", return_value=[{"t": "Work"}]), \
+                patch("refresh.original_groups", return_value={"Calgary": [{"t": "Work"}]}):
+            index = Path(directory) / "web/data/index.json"
+            refresh(retrieved=date(2026, 11, 30))
+            self.assertNotIn("checked_at", json.loads(index.read_text()))
+            refresh()
+            checked = json.loads(index.read_text())["checked_at"]
+            self.assertTrue(checked.endswith("Z"))
+            refresh(inventories_only=True, retrieved=date(2026, 12, 4))
+            continued = json.loads(index.read_text())
+            self.assertEqual(continued["checked_at"], checked)
+            self.assertIn(CITIES["Calgary"][0], [group["file"] for group in continued["groups"]])

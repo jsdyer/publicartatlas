@@ -31,6 +31,16 @@
   "access": "browser",
   "data_info": {
     "mode": "snapshot",
-    "detail": "Municipal art catalogues and tours from Calgary, Edmonton, Fredericton, Montréal, Ottawa, Saskatoon, Surrey, Toronto, Vancouver and Victoria, including Ottawa’s historical inventory."
+    "cadence": "Monthly",
+    "detail": "Municipal art catalogues and tours from Calgary, Edmonton, Fredericton, Montréal, Ottawa, Saskatoon, Surrey, Toronto, Vancouver and Victoria, including Ottawa’s historical inventory.",
+    "probes": [
+      {
+        "label": "All ten city catalogues checked",
+        "url": "https://coolcode.ca/publicartatlas/data/index.json",
+        "path": ["checked_at"],
+        "precision": "minute",
+        "count_at": {"path": ["count"], "unit": "art catalogue records"}
+      }
+    ]
   }
 }

@@ -124,7 +124,11 @@ def original_groups(vancouver=None, artists=None, montreal=None, calgary=None, t
 def refresh(retrieved=None, inventories_only=False, **paths):
     dest = ROOT / "web/data"
     dest.mkdir(parents=True, exist_ok=True)
-    stamp = (retrieved or datetime.now(timezone.utc).date()).isoformat()
+    now = datetime.now(timezone.utc)
+    stamp = (retrieved or now.date()).isoformat()
+    index_path = dest / "index.json"
+    previous = json.loads(index_path.read_text()) if index_path.exists() else {}
+    full_live_check = not inventories_only and not retrieved and not any(paths.values())
     entries = []
     groups = {}
     for city, url in inventories.EXPORTS.items():
@@ -132,7 +136,6 @@ def refresh(retrieved=None, inventories_only=False, **paths):
     if inventories_only:
         if any(paths.values()):
             raise ValueError("Other city files cannot be used with --inventories-only")
-        previous = json.loads((dest / "index.json").read_text())
         for group in previous["groups"]:
             if group["code"] not in groups:
                 group.setdefault("retrieved", previous["retrieved"])
@@ -144,9 +147,14 @@ def refresh(retrieved=None, inventories_only=False, **paths):
         filename, source, area_label, province = CITIES[city]
         atomic_json(dest / filename, records)
         entries.append({"code": city, "name": city, "file": filename, "count": len(records), "source": source, "areaLabel": area_label, "province": province, "retrieved": stamp})
-    atomic_json(dest / "index.json", {"groups": entries, "count": sum(g["count"] for g in entries),
-                                      "retrieved": max(g["retrieved"] for g in entries),
-                                      "edition": "City catalogues with individual retrieval dates", "source": VANCOUVER_INFO})
+    index = {"groups": entries, "count": sum(g["count"] for g in entries),
+             "retrieved": max(g["retrieved"] for g in entries),
+             "edition": "City catalogues with individual retrieval dates", "source": VANCOUVER_INFO}
+    if full_live_check:
+        index["checked_at"] = now.isoformat(timespec="seconds").replace("+00:00", "Z")
+    elif previous.get("checked_at"):
+        index["checked_at"] = previous["checked_at"]
+    atomic_json(index_path, index)
     print(", ".join(f"{city}: {len(records)}" for city, records in groups.items()))
 
 

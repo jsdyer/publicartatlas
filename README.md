@@ -36,7 +36,9 @@ The catalogue counts source records, including separately published locations or
 
 Run `python3 scripts/refresh.py` to download all ten municipal sources and Vancouver's artist register. It validates source sizes before writing the city files and index. For previously downloaded official exports use `--vancouver` and `--artists` (JSON), `--montreal` (JSON), `--calgary` (CSV), `--toronto` (WGS84 GeoJSON), `--fredericton` (ArcGIS web map item data JSON) and `--saskatoon` (ArcGIS StoryMap item data JSON). Also supply `--edmonton` (CSV), `--ottawa`, `--surrey` and `--victoria` (ArcGIS WGS84 query JSON). Use `--inventories-only` for just those four while retaining all other collections and their retrieval dates. Incomplete ArcGIS exports fail validation. For a replay of older source files, use the actual date on which all inputs were retrieved via `--retrieved YYYY-MM-DD`. Inspect the generated records, dates and counts before publication.
 
-Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v`, `python3 scripts/build.py` and `python3 tests/browser_smoke.py`. Push the reviewed changes to main to publish through the existing GitHub Pages workflow. Data refreshes are manual.
+GitHub Actions checks all ten catalogues on the 16th of each month at 10:19 UTC. Run **Refresh municipal public art catalogues** in Actions to check immediately. A complete online import records its check time in `data/index.json`. Replaying saved downloads or refreshing only part of the collection preserves the last full check date. Ottawa’s historical inventory stays labelled as historical even when it has been retrieved again. Failed downloads, validation or builds leave the previous site available.
+
+Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v`, `python3 scripts/build.py` and `python3 tests/browser_smoke.py`. Push reviewed source changes to main to publish through the existing GitHub Pages workflow. After changing a source or importer, dispatch the refresh workflow and check the resulting counts and dates.
 
 ## Expand or customize
 
