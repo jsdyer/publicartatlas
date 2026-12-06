@@ -43,3 +43,11 @@ Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v`, 
 ## Expand or customize
 
 Edit `web/config.json` to change the starting city, query, related links or static examples. Each example specifies a slug, title, city, query and optional exact area as recorded in the city's data file. Build again to generate the guide pages and sitemap. To add another source, add its importer and area label in `scripts/refresh.py`, register the city's source and licence, then refresh and test. Only the selected city file is loaded by the browser.
+
+### Navigation on subpages
+
+Keep the CoolCode tool home link and search on independently opened records
+and guides. Pages without the shared layout use `/assets/tool-finder.js` alone,
+which adds no visit counter. After editing a template, run
+`python3 scripts/build.py` and publish through the existing main branch
+workflow. Check a nested page on CoolCode after deployment.
