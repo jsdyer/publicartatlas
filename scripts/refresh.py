@@ -22,7 +22,7 @@ MONTREAL = "https://donnees.montreal.ca/dataset/2980db3a-9eb4-4c0e-b7c6-a6584cb7
 VANCOUVER_INFO = "https://opendata.vancouver.ca/explore/dataset/public-art/"
 MONTREAL_INFO = "https://www.donneesquebec.ca/recherche/fr/dataset/vmtl-art-public-information-sur-les-oeuvres-de-la-collection-municipale"
 
-CALGARY = "https://data.calgary.ca/api/views/2kp2-hsy7/rows.csv?accessType=DOWNLOAD"
+CALGARY = "https://data.calgary.ca/api/v3/views/2kp2-hsy7/export.csv"
 CALGARY_INFO = "https://data.calgary.ca/d/2kp2-hsy7"
 TORONTO = "https://ckan0.cf.opendata.inter.prod-toronto.ca/dataset/bfdc6aa8-7ea6-4225-a3f7-e13d1d2b4018/resource/6bcc0225-14f0-4ff2-908c-48b0c457026e/download/public-art-4326.geojson"
 TORONTO_INFO = "https://open.toronto.ca/dataset/public-art/"
@@ -34,6 +34,17 @@ CITIES = {
     "Toronto": ("toronto.json", TORONTO_INFO, "Ward", "Ontario"),
     "Fredericton": ("fredericton.json", FREDERICTON_INFO, "Tour location", "New Brunswick"),
     "Saskatoon": ("saskatoon.json", SASKATOON_INFO, "Tour area", "Saskatchewan"),
+}
+
+
+# Calgary repeats ART_ID at separate locations. Check each exported feature
+# with its GLOBALID, retaining the full set of published sites and titles.
+CSV_EXPORTS = {
+    CALGARY: ("Calgary", "GLOBALID", "TITLE ARTIST TAB_NAME ADDRESS WEBSITE POINT",
+              "https://data.calgary.ca/resource/2kp2-hsy7.json?$select=count(*)%20as%20rows"),
+    inventories.EXPORTS["Edmonton"]: ("Edmonton", "id",
+        "url title artists location address location_near year mediums public_art_categories in_progress latitude longitude",
+        "https://data.edmonton.ca/resource/3j8x-xkfh.json?$select=count(*)%20as%20rows"),
 }
 
 
@@ -63,6 +74,12 @@ def calgary_records(rows):
         point = re.fullmatch(r"POINT\s*\(\s*([-\d.]+)\s+([-\d.]+)\s*\)", clean(row["POINT"]))
         if point:
             attach_point(record, point[2], point[1])
+        if clean(row["POINT"]) and "point" not in record:
+            raise ValueError("Check Calgary point formatting")
+        if "point" in record:
+            lat, lon = record["point"]
+            if not (50 <= lat <= 52 and -115 <= lon <= -113):
+                raise ValueError("Check Calgary coordinate order")
         records.append(record)
     return records
 
@@ -86,12 +103,35 @@ def toronto_records(features):
     return records
 
 
-def read_source(url, path):
-    if path:
-        return Path(path).read_text(encoding="utf-8-sig")
+def download(url):
     request = urllib.request.Request(url, headers={"User-Agent": "CoolCode.ca public-art catalogue"})
     with urllib.request.urlopen(request, timeout=90) as response:
         return response.read().decode("utf-8-sig")
+
+
+def read_source(url, path):
+    text = Path(path).read_text(encoding="utf-8-sig") if path else download(url)
+    if url not in CSV_EXPORTS:
+        return text
+    city, key, fields, count_url = CSV_EXPORTS[url]
+    reader = csv.DictReader(io.StringIO(text), strict=True)
+    headers = reader.fieldnames or []
+    if len(headers) != len(set(headers)) or not {key, *fields.split()}.issubset(headers):
+        raise ValueError(f"Review {city} public art CSV columns")
+    seen = set()
+    for row in reader:
+        if None in row or None in row.values():
+            raise ValueError(f"Incomplete or shifted {city} public art CSV row")
+        identifier = clean(row[key]).casefold()
+        if not identifier or identifier in seen:
+            raise ValueError(f"Missing or duplicate {city} {key}")
+        seen.add(identifier)
+    # Compare only live exports to current counts. Historical CSV replays stay offline.
+    if not path:
+        count, = json.loads(download(count_url))
+        if not seen or len(seen) != int(count["rows"]):
+            raise ValueError(f"Downloaded {city} rows differ from the publisher count")
+    return text
 
 
 def original_groups(vancouver=None, artists=None, montreal=None, calgary=None, toronto=None, fredericton=None, saskatoon=None):

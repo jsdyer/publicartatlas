@@ -15,7 +15,7 @@ CITIES = {
 }
 QUERY = "/query?where=1%3D1&outFields=%2A&outSR=4326&f=json"
 EXPORTS = {
-    "Edmonton": "https://data.edmonton.ca/api/views/3j8x-xkfh/rows.csv?accessType=DOWNLOAD",
+    "Edmonton": "https://data.edmonton.ca/api/v3/views/3j8x-xkfh/export.csv",
     "Ottawa": "https://maps.ottawa.ca/arcgis/rest/services/OfficialPlan/MapServer/138" + QUERY,
     "Surrey": "https://services5.arcgis.com/YRpe0VKTJytZSSIB/arcgis/rest/services/public%20art/FeatureServer/0" + QUERY,
     "Victoria": "https://maps.victoria.ca/server/rest/services/OpenData/OpenData_SurfaceAssets/MapServer/1" + QUERY,
@@ -48,13 +48,18 @@ def record(city, title, artist, area, details, lat, lon, link=None):
 
 def edmonton_rows(text):
     for r in csv.DictReader(io.StringIO(text)):
+        if r["in_progress"].lower() not in ("true", "false") or (r["year"] and not r["year"].isdigit()):
+            raise ValueError("Check Edmonton year and project status formatting")
         link = r["url"].strip()
         details = [("Location", r["location"]), ("Address", r["address"]), ("Near", r["location_near"]),
                    ("Year", r["year"]), ("Materials", r["mediums"]), ("Categories", r["public_art_categories"])]
         if r["in_progress"].lower() == "true":
             details.append(("Status in catalogue", "In progress"))
-        yield record("Edmonton", r["title"], r["artists"], r["location"], details, r["latitude"], r["longitude"],
-                     link if link.startswith("https://www.edmontonarts.ca/public-art/") else None)
+        item = record("Edmonton", r["title"], r["artists"], r["location"], details, r["latitude"], r["longitude"],
+                      link if link.startswith("https://www.edmontonarts.ca/public-art/") else None)
+        if (r["latitude"] or r["longitude"]) and "point" not in item:
+            raise ValueError("Check Edmonton coordinate formatting")
+        yield item
 
 
 def municipal_rows(city, text):
