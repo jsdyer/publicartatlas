@@ -1,5 +1,6 @@
 import { addMapLinks, resetMap, updateMap } from './atlas-map.mjs';
-import { matches, recordText } from './model.mjs';
+import { matches, recordText, nearest, distanceLabel } from './model.mjs?v=plaza';
+import { located } from './map-model.mjs';
 const byId = id => document.getElementById(id);
 const elements = { group: byId('group'), district: byId('district'), query: byId('query'), status: byId('status'), results: byId('results'), more: byId('more') };
 const params = new URLSearchParams(location.search);
@@ -11,9 +12,66 @@ function element(tag, text, className) {
   if (className) node.className = className;
   return node;
 }
-function renderCard(record, insideMap = false) {
+const gallery = byId('gallery');
+const trail = [];
+function visit(record) {
+  trail.push(record);
+  byId('gallery-city').textContent = selectedGroup.name;
+  byId('back-art').hidden = trail.length < 2;
+  const stop = renderCard(record, true, true);
+  const heading = stop.querySelector('h3');
+  heading.id = 'art-title';
+  heading.tabIndex = -1;
+  byId('stop').replaceChildren(stop);
+  const neighbours = nearest(records, record);
+  const list = byId('neighbours');
+  list.replaceChildren();
+  const note = neighbours.length
+    ? 'Closest published pins across the entire city collection. Approximate straight-line distances. Check access and status before visiting.'
+    : (located(record) ? 'No other mapped records in this city.' : 'This record has no usable coordinates for finding nearby works.');
+  byId('distance-note').textContent = note;
+  for (const { row, metres } of neighbours) {
+    const item = element('li');
+    const button = element('button');
+    button.type = 'button';
+    const label = element('span');
+    label.append(element('strong', row.t), element('small', row.s));
+    button.append(label, element('span', distanceLabel(metres), 'distance'));
+    button.addEventListener('click', () => visit(row));
+    item.append(button);
+    list.append(item);
+  }
+  if (!gallery.open) gallery.showModal();
+  heading.focus({preventScroll:true});
+  gallery.scrollTop = 0;
+}
+byId('close-art').addEventListener('click', () => gallery.close());
+gallery.addEventListener('close', () => { trail.length = 0; });
+byId('back-art').addEventListener('click', () => {
+  if (trail.length < 2) return;
+  trail.pop();
+  visit(trail.pop());
+});
+byId('shuffle').addEventListener('click', () => {
+  if (matched.length) visit(matched[Math.floor(Math.random() * matched.length)]);
+});
+byId('clear').addEventListener('click', () => {
+  elements.query.value = '';
+  elements.district.value = '';
+  visible = 30;
+  render();
+  elements.query.focus();
+});
+byId('browse-list').addEventListener('click', () => {
+  elements.results.focus({ preventScroll:true });
+  elements.results.scrollIntoView({ block:'start' });
+});
+function renderCard(record, insideMap = false, featured = false) {
   const card = element('article', '', 'record');
-  card.append(element('h3', record.t), element('p', record.s));
+  card.append(element('h3', record.t));
+  if (!record.d?.some(([key, value]) => key === 'Artist' && value === record.s)) {
+    card.append(element('p', record.s));
+  }
   const list = document.createElement('dl');
   for (const [label, value] of record.d || []) list.append(element('dt', label), element('dd', value));
   card.append(list);
@@ -27,6 +85,14 @@ function renderCard(record, insideMap = false) {
     }
   } catch { /* An invalid source URL is omitted. */ }
   addMapLinks(card, record, insideMap);
+  if (!featured && located(record)) {
+    const near = element('button', 'Explore nearby →', 'near');
+    near.type = 'button';
+    near.setAttribute('aria-haspopup', 'dialog');
+    near.setAttribute('aria-label', 'Explore nearby — ' + record.t);
+    near.addEventListener('click', () => visit(record));
+    card.append(near);
+  }
   return card;
 }
 function render(more = false) {
@@ -47,9 +113,15 @@ function render(more = false) {
   const noun = matched.length === 1 ? 'record' : 'records';
   elements.status.textContent = `${matched.length.toLocaleString('en-CA')} matching ${noun} in ${selectedGroup.name}. Showing ${Math.min(visible, matched.length).toLocaleString('en-CA')}.`;
   elements.more.hidden = matched.length <= visible;
+  byId('clear').disabled = !district && !elements.query.value;
+  byId('shuffle').disabled = byId('browse-list').disabled = !matched.length;
+  byId('browse-list').textContent = 'View ' + matched.length.toLocaleString('en-CA') + (matched.length === 1 ? ' result ↓' : ' results ↓');
 }
 async function loadGroup(group, district = '') {
   resetMap();
+  if (gallery.open) gallery.close();
+  byId('clear').disabled = byId('shuffle').disabled = byId('browse-list').disabled = true;
+  byId('browse-list').textContent = 'View results ↓';
   const request = ++requestNumber;
   selectedGroup = null;
   byId('share').hidden = true;
@@ -106,6 +178,7 @@ try {
   const [configResponse, indexResponse] = await Promise.all([fetch(new URL('./config.json', import.meta.url)), fetch(new URL('./data/index.json', import.meta.url))]);
   if (!configResponse.ok || !indexResponse.ok) throw new Error('The catalogue could not be loaded');
   [config, index] = await Promise.all([configResponse.json(), indexResponse.json()]);
+  byId('inventory').textContent = index.groups.length + ' cities · ' + index.count.toLocaleString('en-CA') + ' records';
   byId('source-note').textContent = config.source_note;
   byId('credit').textContent = config.credit;
   byId('edition').textContent = `${index.count.toLocaleString('en-CA')} records. ${index.groups.length} cities. Most recent collection retrieved ${index.retrieved}. Each city shows its own date.`;

@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 275">
+  <defs>
+    <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse">
+      <circle cx="2.5" cy="2.5" r="1.5" fill="#1b1c24"/>
+    </pattern>
+    <pattern id="rays" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
+      <path stroke="#222229" stroke-width="3" d="M2 0V8"/>
+    </pattern>
+  </defs>
+  <!-- Kinetic sculpture on the west plaza -->
+  <path fill="#ffcc38" d="M0 4A123 123 0 0 1 0 250Z"/>
+  <circle fill="url(#dots)" cx="58" cy="169" r="58"/>
+  <path d="M0 275V199l31-20 99 23 106-5 45 78" fill="#ff978e"/>
+  <path d="M0 275v-38l49-23 175 15-69 46" fill="#ff5133"/>
+  <path d="M39 245l73-26h170l-63 26" fill="#25242a"/>
+  <path d="M51 232l34-15 98 1-26 14" fill="#fbf8e8"/>
+  <path d="M51 232v18l106 2v-20" fill="#faf6e7"/>
+  <path d="M157 232l26-14v17l-26 17" fill="#1b1c24"/>
+  <path d="M157 232l26-14v17l-26 17" fill="url(#rays)" opacity=".7"/>
+  <path d="M56 230Q76 173 88 96l42 7q8 77 48 114l-22 10q-44-41-50-82-1 53-26 84Z" fill="#2d42dd"/>
+  <path d="M98 112q3 69-18 117l22-11q10-43 4-73l-8-33m58 115l22-10q-46-61-48-114l-24 5q8 71 50 119" fill="#101d7b"/>
+  <g stroke="#191b24" stroke-width="4" fill="none">
+    <path d="M113 111l16-45m-93-5Q136 89 244 15M42 62v58M216 34v52M122 77q53 23 134 0m-26 7v51m-69-42v36"/>
+    <path d="M78 111H165"/>
+  </g>
+  <circle cx="129" cy="69" r="11" fill="#191b24"/>
+  <ellipse cx="42" cy="117" rx="34" ry="15" fill="#fc5130" transform="rotate(-28 42 117)"/>
+  <ellipse cx="216" cy="65" rx="28" ry="13" fill="#168466" transform="rotate(20 216 65)"/>
+  <circle cx="230" cy="135" r="33" fill="#1c1d24"/>
+  <path d="M197 135a33 33 0 0 0 66 0Z" fill="#ffcc38"/>
+  <path d="M141 156l20-40 21 40Z" fill="#f65732"/>
+  <path d="M100 42L88 7l42 22Z" fill="#1b1c24"/>
+  <path d="M0 275v-19l59 19M259 275l26-38-3 38" fill="#168466"/>
+  <!-- Sun, public stairs, and an arch on the east plaza -->
+  <circle cx="1173" cy="109" r="99" fill="#fc8c9e"/>
+  <circle cx="1088" cy="67" r="47" fill="#ffce33"/>
+  <path d="M1104 113q70-58 96-48v136h-96Z" fill="url(#rays)"/>
+  <path d="M927 275q19-104 105-117l12 117m107 0v-63l49-58v121" fill="#1c896c"/>
+  <path d="M963 215l57-26 180 31v55H956" fill="#ffbf32"/>
+  <path d="M978 269v-73q-7-126 59-147 76-24 89 67l-6 89-32 7-26-44-1-41q-26-27-32 30l3 62Z" fill="#18288d"/>
+  <path d="M955 254l7-103q2-81 54-95 56-16 72 63v93l-25-7-5-88q-6-55-35-28-18 17-18 65l1 87Z" fill="#3049ee"/>
+  <path d="M982 175c37 8 88 1 141-21l35 35-42 30-119-4Z" fill="#181c23"/>
+  <path d="M943 187c68-32 146-90 198-160l32 57q-66 67-177 131Z" fill="#f94e32"/>
+  <path d="M943 187l53 28c78-50 140-93 177-131l-19 32q-54 60-159 113l-52-26Z" fill="#b9292a"/>
+  <path d="M1001 275v-22h65v-21h54v-19h39v-22h41v84" fill="#1b1c24"/>
+  <path d="M1039 275v-22h56v-21h53v-19h38v-22h14v84" fill="#faf6e7"/>
+  <path d="M1065 275v-22h55v-21h53v-19h27v62" fill="url(#dots)"/>
+  <path d="M929 33l14 15 16-13-5 19 21 5-22 2 4 21-15-17-16 15 7-18-22-6 20-1Z" fill="#1c1d24"/>
+  <!-- A connecting city garden on the narrow poster -->
+  <path fill="#ffd9c0" d="M318 262v-69h48v-45h38v67h17v-99l45-23v97h22v-56h38v-18h27v87h17v-42h37v-56h54v71h9v-39l38-28v80h29v-60h46v78h18v-58h52v46h34v67"/>
+  <path fill="#ffc736" d="M334 264q36-81 119-66l69-7 102 36 116-31 84 5 53 63Z"/>
+  <path fill="#1b1c24" d="M311 257h560v7H311zM326 269h424v4H326z"/>
+  <path d="M367 153v105m-22-79 22 29 25-23M776 149v111m-25-74 25 11 16-30" stroke="#1b1c24" stroke-width="8" fill="none"/>
+  <g fill="#138461">
+    <circle cx="345" cy="159" r="38"/><circle cx="381" cy="130" r="46"/>
+    <circle cx="778" cy="152" r="41"/><circle cx="805" cy="171" r="27"/>
+  </g>
+  <path fill="#1b1c24" d="M506 259v-39h7v30h135v-30h7v39h-7v-4H513v4Z"/>
+  <path d="M496 216h169m-169 13h169m-169 12h169" stroke="#3049ee" stroke-width="9"/>
+  <path d="M700 259V112h29" fill="none" stroke="#212127" stroke-width="8"/>
+  <circle cx="733" cy="113" r="17" fill="#f84d2c"/>
+  <path d="M434 91q15-9 24 6 7-17 21-19m49 39q17-3 22 9 9-13 20-8" fill="none" stroke="#191921" stroke-width="6"/>
+</svg>

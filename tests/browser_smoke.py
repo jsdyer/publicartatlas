@@ -65,12 +65,34 @@ def main():
                 page.fill('#query', '18 Niches')
                 page.wait_for_selector('.record')
                 assert '18 Niches' in page.locator('.record h3').all_text_contents()
+                tile_count = len(tiles)
+                page.locator('#results .near').first.press('Enter')
+                assert page.inner_text('#art-title') == '18 Niches'
+                assert page.locator('#neighbours button').count() == 4
+                next_work = page.locator('#neighbours strong').first.inner_text()
+                page.locator('#neighbours button').first.click()
+                assert page.inner_text('#art-title') == next_work
+                page.click('#back-art')
+                assert page.inner_text('#art-title') == '18 Niches'
+                page.keyboard.press('Escape')
+                assert not page.locator('#gallery').is_visible()
+                assert page.input_value('#query') == '18 Niches'
+                assert page.input_value('#district') == 'Spadina-Fort York'
+                page.click('#shuffle')
+                assert page.inner_text('#art-title') == '18 Niches'
+                page.click('#close-art')
+                assert len(tiles) == tile_count
                 assert 'mlat=' in page.get_by_text('OpenStreetMap ↗', exact=True).first.get_attribute('href')
                 share = page.locator('#share').get_attribute('href')
                 page.goto(share)
                 page.wait_for_selector('.record')
                 assert page.input_value('#district') == 'Spadina-Fort York'
                 assert page.input_value('#query') == '18 Niches'
+                page.click('#clear')
+                assert page.input_value('#group') == 'Toronto'
+                assert not page.input_value('#query') and not page.input_value('#district')
+                page.click('#browse-list')
+                assert page.locator('#results').evaluate('el => document.activeElement === el')
                 page.get_by_role('link', name='Public art in downtown Calgary', exact=True).click()
                 assert page.get_by_role('link', name='About the source dataset').get_attribute('href') == 'https://data.calgary.ca/d/2kp2-hsy7'
                 page.get_by_role('link', name='Explore all matching records').click()

@@ -6,6 +6,12 @@ Search municipal public art records in Calgary, Edmonton, Fredericton, Montréal
 Choose a city to see its collection size, retrieval date and a suggested search. Try Hands of Time in Victoria, Bank Street bicycle racks in Ottawa’s historical inventory or City Hall in Edmonton. Filters follow the source and may group works by site, art type, ward or neighbourhood. Choose Load street map to see every match with coordinates. Select a numbered pin to explore nearby works. Use Fit results to return to the full set and Link to this search to share the filters. Check the municipal source for current access.
 <!-- /coolcode:guide -->
 
+## Discover nearby works
+
+Choose **Surprise me** for one record chosen at random from all current matches, including those beyond the first page. **Explore nearby** on any mapped work opens a pocket guide with up to four other pins from the same city, including records outside your search. Follow a title, use **Back** to retrace your steps or close the guide to return to the unchanged list. **Clear filters** keeps the selected city.
+
+The guide uses the catalogue’s coordinates and calculates great-circle distances locally with a mean Earth radius of 6,371 km. Adjacent records can share a pin. Displayed distances are approximate and tell you nothing about routes, admission or whether a work is still in place. The guide uses no device location and requests no street tiles.
+
 ## Street map
 The optional map uses a local copy of Leaflet 1.9.4 (licence in `web/vendor/LEAFLET-LICENSE`). Opening it requests street tiles from OpenStreetMap, which receives the viewed area and your IP address. Following a direct OpenStreetMap link shares that point. Search text stays in your browser unless you share the search URL. No device location permission is requested.
 

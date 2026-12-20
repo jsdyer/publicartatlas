@@ -1,18 +1,39 @@
 <!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}"><title>Canadian public art map by city, artist or location · CoolCode</title>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./atlas-map.css"><script type="module" src="./app.mjs"></script>{{VISIT_COUNTER}}</head>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./atlas-map.css"><link rel="stylesheet" href="./gallery.css"><script type="module" src="./app.mjs?v=plaza"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Source and instructions</a></header>
-<main id="main"><div class="eyebrow">CANADIAN DATA EXPLORER</div><h1>{{TITLE}}</h1><p class="intro">{{DESCRIPTION}}</p>{{COMMITMENTS}}
-<section class="search-panel" aria-labelledby="search-heading"><h2 id="search-heading">Search the records</h2>
+<main id="main">
+<div class="poster">
+  <div class="eyebrow">Municipal collections <span aria-hidden="true">/</span> Canada</div>
+  <h1>{{TITLE}}</h1>
+  <p class="intro">{{DESCRIPTION}}</p>
+</div>
+<section class="search-panel" aria-labelledby="search-heading"><div class="ribbon">
+  <h2 id="search-heading">Explore a collection</h2>
+  <span id="inventory"></span>
+</div>
 <div class="controls"><div><label for="group">City</label><select id="group"></select></div>
 <div><label for="district" id="district-label">Area</label><select id="district" disabled><option value="">All areas</option></select></div>
-<div><label for="query">Search records</label><input type="search" id="query" autocomplete="off"></div></div>
-<p class="hint" id="hint">Choose a city. Leave the other fields blank to see the whole collection.</p>
-<p id="suggestions" hidden></p>
-<p><a id="share" hidden>Link to this search</a></p>
-<p id="city-note"></p><p id="status" role="status" aria-live="polite">Loading the data catalogue…</p><div id="map-tools" hidden>
+<div><label for="query">Search records</label><input type="search" id="query" autocomplete="off" placeholder="Try a name, street or material"></div></div>
+<div class="examples">
+  <p id="suggestions" hidden></p>
+  <button type="button" id="clear" disabled>Clear filters</button>
+</div>
+<p class="hint" id="hint">Leave the search and area blank to browse the entire city.</p>
+<div class="browse">
+  <button type="button" id="browse-list" disabled>View results ↓</button>
+  <button type="button" id="shuffle" aria-haspopup="dialog" disabled>Surprise me</button>
+  <a id="share" hidden>Link to this search</a>
+</div>
+<p id="city-note"></p>
+{{COMMITMENTS}}
+<div class="report">
+  <p id="status" role="status" aria-live="polite">Loading the data catalogue…</p>
+  <a href="#group">Edit search ↑</a>
+</div>
+<div id="map-tools" hidden>
 <div class="map-actions"><button type="button" id="map-toggle" aria-expanded="false" aria-controls="map-panel">Load street map</button><strong id="map-count"></strong></div>
 <small>Opening a map loads street tiles from OpenStreetMap, which receives your IP address and the area viewed. Search text stays here.</small>
 <div id="map-panel" hidden>
@@ -20,7 +41,20 @@
 <div id="street-map" role="region" aria-label="Matching locations. Use arrow keys to pan and plus or minus to zoom." tabindex="0"></div>
 <small id="map-caption"></small><p id="map-notice" role="status"></p><div id="map-selection" tabindex="-1"></div>
 </div></div>
-<div id="results" tabindex="-1" class="results"></div>
+<div id="results" tabindex="-1" class="results" role="region" aria-label="Matching records"></div>
+<dialog id="gallery" aria-labelledby="art-title">
+  <div class="gallery-controls">
+    <button type="button" id="back-art" hidden>← Back</button>
+    <strong id="gallery-city"></strong>
+    <button type="button" id="close-art">Close ×</button>
+  </div>
+  <div id="stop"></div>
+  <section aria-labelledby="nearby-heading">
+    <h3 id="nearby-heading">Nearby in the city</h3>
+    <p id="distance-note"></p>
+    <ol id="neighbours"></ol>
+  </section>
+</dialog>
 <button type="button" id="more" hidden>Show more results</button><noscript>Enable JavaScript to search, or browse the sample pages below.</noscript></section>
 <!-- data-result-links -->
 <!-- common-use-links -->
