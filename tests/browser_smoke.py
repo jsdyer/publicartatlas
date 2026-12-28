@@ -21,12 +21,16 @@ def check_pins(page, base):
     assert picks.all_text_contents() == ['2', '15', '30']
     box = page.locator('#pin-picks').bounding_box()
     assert box['y'] + box['height'] < 550
+    screenshots = ROOT / 'browser-checks'
+    screenshots.mkdir(exist_ok=True)
+    page.screenshot(path=screenshots / 'pin-question-phone.png')
     picks.last.press('Enter')
     assert 'You picked 30.' in page.inner_text('#pin-result')
     assert '2 map pins · 30 records' in page.inner_text('#pin-result')
     groups = page.locator('.pin-marks')
     assert [g.locator('button').count() for g in groups.all()] == [21, 9]
     assert 'Re-cycle' in page.inner_text('#pin-detail')
+    page.locator('#pins').screenshot(path=screenshots / 'pin-answer-phone.png', animations='disabled')
     page.click('#pin-forward')
     assert 'Rideau Canal Skaters' in page.inner_text('#pin-detail')
     assert page.url == base + '#pins=ottawa&view=answer&record=454'
@@ -184,7 +188,7 @@ def main():
                 browser.close()
         finally:
             server.shutdown()
-    print('Browser checks passed: default result, safe search and mobile layout')
+    print('Browser checks passed for the pin game, map, catalogue searches and mobile layout')
 
 if __name__ == '__main__':
     main()
