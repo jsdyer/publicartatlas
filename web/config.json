@@ -3,6 +3,32 @@
   "search": "Artwork, artist, street or material",
   "default_group": "Vancouver",
   "default_query": "",
+  "pin_examples": [
+    {
+      "id": "ottawa",
+      "label": "Bank Street",
+      "query": "Bicycle Racks",
+      "decoys": [15, 30]
+    },
+    {
+      "id": "workshops",
+      "label": "Municipal Workshops",
+      "district": "2799 Swansea Crescent, Municipal Workshops Front Lobby",
+      "decoys": [1, 7]
+    },
+    {
+      "id": "sussex",
+      "label": "111 Sussex Drive",
+      "district": "111 Sussex Drive",
+      "decoys": [1, 5]
+    },
+    {
+      "id": "city-hall",
+      "label": "City Hall commissions",
+      "district": "110 Laurier, City Hall commissions",
+      "decoys": [4, 8]
+    }
+  ],
   "source_note": "Each city chooses which works to include. Some inventories cover indoor pieces, former installations or several stops for one work. Check local access before visiting.",
   "credit": "Municipal data credits: City of Vancouver Open Government Licence, Ville de Montréal CC BY 4.0, City of Calgary Open Data Terms of Use, Open Government Licence – Toronto, Open Government Licence – City of Fredericton and City of Saskatoon Open Data. Additional sources include the Edmonton Arts Council via City of Edmonton Open Data, City of Ottawa Open Data (licence 2.0), City of Surrey Open Data and City of Victoria Open Data. Artist credits are shown as published.",
   "related": [

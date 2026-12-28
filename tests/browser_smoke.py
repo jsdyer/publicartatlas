@@ -14,6 +14,45 @@ class QuietHandler(SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
 
+def check_pins(page, base):
+    page.set_viewport_size({'width': 320, 'height': 568})
+    page.goto(base + '#pins=ottawa&view=play')
+    picks = page.locator('#pin-picks button')
+    assert picks.all_text_contents() == ['2', '15', '30']
+    box = page.locator('#pin-picks').bounding_box()
+    assert box['y'] + box['height'] < 550
+    picks.last.press('Enter')
+    assert 'You picked 30.' in page.inner_text('#pin-result')
+    assert '2 map pins · 30 records' in page.inner_text('#pin-result')
+    groups = page.locator('.pin-marks')
+    assert [g.locator('button').count() for g in groups.all()] == [21, 9]
+    assert 'Re-cycle' in page.inner_text('#pin-detail')
+    page.click('#pin-forward')
+    assert 'Rideau Canal Skaters' in page.inner_text('#pin-detail')
+    assert page.url == base + '#pins=ottawa&view=answer&record=454'
+    page.reload()
+    page.click('#pin-record')
+    page.wait_for_selector('.picked-record')
+    assert 'Rideau Canal Skaters' in page.inner_text('.picked-record')
+    assert page.input_value('#query') == 'Bicycle Racks'
+    assert not page.locator('#pins').is_visible()
+    page.goto(base + '#pins=ottawa&view=answer')
+    groups.last.locator('button').first.click()
+    assert 'Pin 2' in page.inner_text('#pin-detail')
+    assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
+    page.click('#pin-next')
+    assert page.url == base + '#pins=workshops&view=play'
+    picks.nth(1).click()
+    assert 'Correct!' in page.inner_text('#pin-result')
+    assert '3 map pins · 7 records' in page.inner_text('#pin-result')
+    page.click('#pin-again')
+    assert picks.first.is_visible()
+    page.click('#pin-open')
+    page.wait_for_selector('.record')
+    assert page.locator('#results .record').count() == 7
+    assert page.input_value('#group') == 'Ottawa'
+    page.set_viewport_size({'width': 390, 'height': 844})
+
 def main():
     with tempfile.TemporaryDirectory() as temporary:
         shutil.copytree(ROOT / 'dist', Path(temporary) / 'example-tool')
@@ -31,7 +70,10 @@ def main():
                     tiles.append(route.request.url)
                     route.abort()
                 page.route('https://tile.openstreetmap.org/**', fail_tile)
-                page.goto(f'http://127.0.0.1:{server.server_port}/example-tool/')
+                base = f'http://127.0.0.1:{server.server_port}/example-tool/'
+                check_pins(page, base)
+                page.goto(base)
+                page.wait_for_selector('#pin-picks button')
                 page.wait_for_selector('.record', timeout=30000)
                 assert 'matching record' in page.locator('#status').inner_text()
                 assert page.locator('#query').bounding_box()['y'] < 844

@@ -23,6 +23,25 @@ class BuildTests(unittest.TestCase):
         tool.update(changes)
         (self.root / "tool.json").write_text(json.dumps(tool))
 
+    def test_pin_examples_use_the_dated_catalogue_and_escape_script_end_tags(self):
+        config = self.root / "web/config.json"
+        data = json.loads(config.read_text())
+        example = {"id": "extra", "label": "Test </script>", "query": "Bicycle Racks",
+                   "decoys": [4, 6]}
+        data["pin_examples"].append(example)
+        config.write_text(json.dumps(data))
+        build(self.root)
+        page = (self.root / "dist/index.html").read_text()
+        payload = json.loads(page.split('id="pin-data">')[1].split("</script>")[0])
+        city = next(group for group in json.loads((self.root / "web/data/index.json").read_text())["groups"]
+                    if group["code"] == "Ottawa")
+        self.assertEqual(payload["retrieved"], city["retrieved"])
+        self.assertEqual(payload["source"], city["source"])
+        extra = payload["rounds"][-1]
+        self.assertEqual(extra["label"], example["label"])
+        self.assertEqual(len(extra["records"]), 30)
+        self.assertEqual(len({tuple(r["point"]) for r in extra["records"]}), 2)
+
     def test_build_is_scoped_to_web_and_escapes_metadata(self):
         (self.root / "private.txt").write_text("must not publish")
         self.edit(title='<img src=x onerror="bad()">')

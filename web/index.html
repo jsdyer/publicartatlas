@@ -1,15 +1,58 @@
 <!doctype html>
 <html lang="en-CA"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="{{DESCRIPTION}}"><title>Canadian public art map by city, artist or location · CoolCode</title>
-<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./atlas-map.css"><link rel="stylesheet" href="./gallery.css"><script type="module" src="./app.mjs?v=plaza"></script>{{VISIT_COUNTER}}</head>
+<link rel="stylesheet" href="./style.css"><link rel="stylesheet" href="./vendor/leaflet.css"><link rel="stylesheet" href="./atlas-map.css"><link rel="stylesheet" href="./gallery.css"><link rel="stylesheet" href="./pins.css">
+<script type="module" src="./pins.mjs"></script><script type="module" src="./app.mjs?v=pins"></script>{{VISIT_COUNTER}}</head>
 <body data-tool-id="{{TOOL_ID}}"><a class="skip" href="#main">Skip to content</a>
 <header><a href="https://coolcode.ca/">CoolCode.ca</a><a href="{{SOURCE_URL}}">Source and instructions</a></header>
 <main id="main">
+<script type="application/json" id="pin-data"><!-- pin-data --></script>
 <div class="poster">
   <div class="eyebrow">Municipal collections <span aria-hidden="true">/</span> Canada</div>
   <h1>{{TITLE}}</h1>
+  <a href="#group" id="find-city">Search art ↓</a>
   <p class="intro">{{DESCRIPTION}}</p>
 </div>
+<section id="pins" aria-labelledby="pin-question" hidden>
+  <div class="pin-story">
+    <div class="pin-caption">
+      <p class="eyebrow" id="pin-site"></p>
+      <h2 id="pin-question" tabindex="-1"></h2>
+      <div id="pin-result" tabindex="-1" role="status" hidden></div>
+    </div>
+    <div id="pin-art" aria-hidden="true"></div>
+    <div id="pin-play">
+      <p>Pick a number of pins</p>
+      <div id="pin-picks" role="group" aria-labelledby="pin-question"></div>
+    </div>
+    <div id="pin-chart" hidden></div>
+    <div id="pin-lookup" hidden>
+      <div id="pin-detail" aria-live="polite"></div>
+      <div id="pin-step">
+        <button id="pin-prev" type="button" aria-label="Previous record">←</button>
+        <a id="pin-record"></a>
+        <button id="pin-forward" type="button" aria-label="Next record">→</button>
+      </div>
+    </div>
+  </div>
+  <div class="pin-actions">
+    <button id="pin-next" type="button" hidden></button>
+    <button id="pin-again" type="button" hidden>Replay</button>
+    <button id="pin-copy" type="button">Copy challenge</button>
+    <a id="pin-open"></a>
+  </div>
+  <details id="pin-source">
+    <summary></summary>
+    <p>The City of Ottawa lists these works in its historical Cultural Spaces Inventory.
+    Each symbol represents a separate inventory ID. Records with the same latitude
+    and longitude share a pin here. The optional street map also groups nearby points
+    when zoomed out.</p>
+    <p id="pin-method"></p>
+    <p><a id="pin-city-source">City of Ottawa inventory ↗</a> ·
+    <a href="https://ottawa.ca/en/city-hall/get-know-your-city/open-data#open-data-licence-version-2-0">Open Data Licence 2.0</a></p>
+  </details>
+</section>
+<div data-coolcode-header></div>
 <section class="search-panel" aria-labelledby="search-heading"><div class="ribbon">
   <h2 id="search-heading">Explore a collection</h2>
   <span id="inventory"></span>
@@ -59,4 +102,4 @@
 <!-- data-result-links -->
 <!-- common-use-links -->
 <section class="about-data"><h2>About these records</h2><p id="source-note"></p><p id="credit"></p><p id="edition"></p><p>Searches are processed in your browser after the selected data file is loaded from CoolCode.</p><p><span>Municipal catalogues</span> · <a href="https://data.edmonton.ca/d/3j8x-xkfh">Edmonton</a> · <a href="https://www.arcgis.com/home/item.html?id=aa10265146544486afff07961ee95356">Ottawa</a> · <a href="https://www.arcgis.com/home/item.html?id=ec27b49273754e9296ee5f86326e8a4a">Surrey</a> · <a href="https://www.arcgis.com/home/item.html?id=12f130943db54a67a97530270e5e4836">Victoria</a> · <a href="https://data.calgary.ca/d/2kp2-hsy7">Calgary</a> · <a href="https://fredericton.maps.arcgis.com/home/item.html?id=74aaf7d94ab046aab94294a0096b2c50">Fredericton</a> · <a href="https://www.saskatoon.ca/community-culture-heritage/arts-grants/public-art">Saskatoon</a> · <a href="https://www.donneesquebec.ca/recherche/fr/dataset/vmtl-art-public-information-sur-les-oeuvres-de-la-collection-municipale">Montréal</a> · <a href="https://open.toronto.ca/dataset/public-art/">Toronto</a> · <a href="https://opendata.vancouver.ca/explore/dataset/public-art/">Vancouver</a></p><nav id="related" aria-label="Related CoolCode tools"></nav></section>
-</main><footer>Part of <a href="https://coolcode.ca/">CoolCode</a>. {{ISSUE_LINK}}</footer></body></html>
+</main><footer>Part of <a href="https://coolcode.ca/">CoolCode</a>. <a href="{{SOURCE_URL}}">Source and instructions</a> · {{ISSUE_LINK}}</footer></body></html>

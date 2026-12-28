@@ -3,8 +3,14 @@
 Search municipal public art records in Calgary, Edmonton, Fredericton, Montréal, Ottawa, Saskatoon, Surrey, Toronto, Vancouver and Victoria. The city and area filters, artist search and map links work without a CoolCode account.
 
 <!-- coolcode:guide -->
-Choose a city to see its collection size, retrieval date and a suggested search. Try Hands of Time in Victoria, Bank Street bicycle racks in Ottawa’s historical inventory or City Hall in Edmonton. Filters follow the source and may group works by site, art type, ward or neighbourhood. Choose Load street map to see every match with coordinates. Select a numbered pin to explore nearby works. Use Fit results to return to the full set and Link to this search to share the filters. Check the municipal source for current access.
+Guess how many map pins Ottawa’s Bank Street bicycle rack records share. Tap a rack to see its title, inventory ID and coordinates. Each distinct pair of catalogue coordinates counts once. The actual works may be farther apart. Choose Search art to browse ten cities by artist, street or title. Try Hands of Time in Victoria or City Hall in Edmonton. Load street map groups nearby points at the current zoom. Check the municipal source for current access.
 <!-- /coolcode:guide -->
+
+## How many map pins?
+
+[Play the Bank Street round](https://coolcode.ca/publicartatlas/#pins=ottawa&view=play) or [open its answer](https://coolcode.ca/publicartatlas/#pins=ottawa&view=answer). The game groups the matching inventory IDs by exact latitude and longitude in the saved copy of Ottawa’s historical Cultural Spaces Inventory. On 16 December 2026 the catalogue download contained 30 bicycle rack records, 21 at one point and nine at another. Two carry names, *Re-cycle* and *Rideau Canal Skaters*. The other 28 say *Untitled*. Symbols stand for individual records. The catalogue alone cannot establish where each physical rack stood or whether it is still there.
+
+Choose a number to reveal the groups. Pick any symbol to inspect its record, then **Open** to see the full entry or **See all** to browse the matching records. Try the Municipal Workshops, 111 Sussex Drive and City Hall commissions next. **Copy challenge** copies a link to the question. **Copy result** links to the group chart and selected ID. Your guess stays in the browser. No map tiles or device location are needed to play.
 
 ## Discover nearby works
 
@@ -50,7 +56,9 @@ Run `node --test tests/*.test.mjs`, `python3 -m unittest discover -s tests -v`, 
 
 ## Expand or customize
 
-Edit `web/config.json` to change the starting city, query, related links or static examples. Each example specifies a slug, title, city, query and optional exact area as recorded in the city's data file. Build again to generate the guide pages and sitemap. To add another source, add its importer and area label in `scripts/refresh.py`, register the city's source and licence, then refresh and test. Only the selected city file is loaded by the browser.
+Edit `web/config.json` to change the starting city, query, related links or static examples. Each static example specifies a slug, title, city, query and optional exact area as recorded in the city's data file. Build again to generate the guide pages and sitemap. To add another source, add its importer and area label in `scripts/refresh.py`, register the city's source and licence, then refresh and test. The browser loads the full file for the selected city. The initial page also includes titles, IDs and coordinates for the Ottawa rounds.
+
+To add a round, append a `pin_examples` entry with a unique URL-safe `id`, a short `label`, an Ottawa search `query` or exact `district`, and two suggested wrong numbers in `decoys`. Use at least three records with distinct IDs and valid coordinates. The build reads the same saved inventory as the explorer. It includes the source and retrieval date and the game calculates the choices and counts from the matches. Rounds with missing points or duplicate IDs are skipped. Run the refresh and publication steps above if the inventory changed. For an example-only edit run the listed tests and build, verify `#pins=your-id&view=play` locally and push to main.
 
 ### Navigation on subpages
 

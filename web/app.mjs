@@ -198,6 +198,26 @@ try {
   elements.query.value = params.get('q') ?? (params.has('area') ? '' : config.default_query);
   const initial = index.groups.find(group => group.code === (params.get('area') || config.default_group)) || index.groups[0];
   await loadGroup(initial, params.get('district'));
+  // Dynamically loaded results may not exist when the browser follows the hash.
+  const id = new URLSearchParams(location.hash.slice(1)).get('inventory');
+  if (id && selectedGroup?.code === 'Ottawa') {
+    const pos = matched.findIndex(row => row.d?.some(([key, value]) =>
+      key === 'Inventory ID' && String(value) === id));
+    if (pos >= 0) {
+      if (pos >= visible) {
+        visible = pos + 1;
+        render(true);
+      }
+      const card = elements.results.children[pos];
+      card.tabIndex = -1;
+      card.classList.add('picked-record');
+      card.focus({preventScroll:true});
+      card.scrollIntoView({block:'start'});
+    }
+  } else if (location.hash === '#results' && matched.length) {
+    elements.results.focus({preventScroll:true});
+    elements.results.scrollIntoView({block:'start'});
+  }
 } catch (error) {
   elements.status.textContent = 'The data catalogue could not be loaded. Reload the page to try again.';
 }

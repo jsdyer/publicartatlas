@@ -9,7 +9,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 from search_metadata import add_search_metadata
-from results_pages import build_results
+from results_pages import build_results, normalise
 
 ROOT = Path(__file__).resolve().parents[1]
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -93,6 +93,31 @@ def render_page(page, tool, asset_prefix):
     return add_search_metadata(page, tool)
 
 
+def pin_data(stage):
+    """Small, dated slice of the Ottawa catalogue for a network-free first guess."""
+    def read(name):
+        return json.loads((stage / name).read_text(encoding="utf-8"))
+
+    examples = read("config.json")["pin_examples"]
+    ottawa = next(g for g in read("data/index.json")["groups"] if g["code"] == "Ottawa")
+    inventory = read("data/ottawa.json")
+    rounds = []
+    for example in examples:
+        tokens = normalise(example.get("query", "")).split()
+        selected = []
+        for row in inventory:
+            if example.get("district") and row["a"] != example["district"]:
+                continue
+            text = normalise(" ".join([row["t"], row["s"], row["a"], row.get("k", "")]
+                                      + [str(v) for pair in row["d"] for v in pair]))
+            if all(token in text for token in tokens):
+                selected.append({"id": dict(row["d"]).get("Inventory ID"),
+                                 "title": row["t"], "point": row.get("point")})
+        rounds.append({**example, "records": selected})
+    payload = {"source": ottawa["source"], "retrieved": ottawa["retrieved"], "rounds": rounds}
+    return json.dumps(payload, ensure_ascii=False, separators=(",", ":"), allow_nan=False).replace("<", r"\u003c")
+
+
 def build(root=ROOT):
     tool = metadata(root)
     output = root / "dist"
@@ -106,6 +131,8 @@ def build(root=ROOT):
         shutil.copytree(web, stage)
         index = stage / "index.html"
         page = index.read_text(encoding="utf-8")
+        if "<!-- pin-data -->" in page:
+            page = page.replace("<!-- pin-data -->", pin_data(stage))
         common = read_common_pages(root)
         links = ' · '.join(f'<a href="./{entry["slug"]}/">{escape(entry["title"])}</a>' for entry in common)
         marker = "<!-- common-use-links -->"
